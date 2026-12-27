@@ -2,7 +2,7 @@
 
 **Audience:** Beginner Docker students  
 **Application:** FastAPI HomeLab Portal  
-**Outcome:** Students build an image, run a container, publish a port, persist data with a volume, inspect logs, and use Docker Compose.
+**Outcome:** Students install Docker, build an image, run a container, publish a port, persist data with a volume, inspect logs and deploy with Docker Compose.
 
 ## Learning objectives
 
@@ -21,9 +21,9 @@ By the end of this lab, students should be able to explain:
 ```text
 Student browser
     |
-    | http://localhost:8080
+    | http://CT-IP:8080
     v
-Docker host :8080
+Ubuntu Docker CT :8080
     |
     | published port
     v
@@ -33,23 +33,39 @@ homelab-portal container :8080
           named Docker volume
 ```
 
-## Part 1 — Install Docker Engine and Compose (Ubuntu)
+## Part 1 — Prepare the Ubuntu CT
 
-Use Docker's official installation instructions for the student's Ubuntu release:
+Before installing Docker, create and configure a dedicated Proxmox LXC container.
 
-<https://docs.docker.com/engine/install/ubuntu/>
+Follow the complete [Proxmox CT preparation guide](./PROXMOX-CT-DOCKER-SETUP.md).
 
-After installation, verify:
+The recommended lab CT has:
+
+- Ubuntu Server 24.04 LTS
+- Unprivileged LXC
+- 2 CPU cores
+- 4 GB RAM
+- 2 GB swap
+- 20 GB root disk
+- Static LAN IP
+- Nesting and Keyctl enabled
+
+## Part 2 — Install Docker Engine and Compose
+
+Follow the complete internal [Docker Engine and Compose installation guide](./DOCKER-INSTALL-UBUNTU.md).
+
+Verify before continuing:
 
 ```bash
-docker --version
-docker compose version
+sudo systemctl is-active docker
+sudo docker --version
+sudo docker compose version
 sudo docker run hello-world
 ```
 
-For a classroom, either prefix Docker commands with `sudo` or follow Docker's post-installation guidance. Membership in the `docker` group grants root-equivalent privileges; do not add users casually on shared systems.
+Do not continue until the test container runs successfully.
 
-## Part 2 — Get the student project
+## Part 3 — Get the student project
 
 Students should fork the teacher repository on GitHub, then clone their own fork:
 
@@ -66,7 +82,7 @@ cp .env.example .env
 
 Do not commit `.env`. It may contain private credentials.
 
-## Part 3 — Build the image
+## Part 4 — Build the image
 
 ```bash
 docker build -t homelab-portal:1.0 .
@@ -74,9 +90,9 @@ docker image ls
 docker image inspect homelab-portal:1.0
 ```
 
-Discuss the build context, image layers, cache, and why `.dockerignore` excludes local virtual environments and secrets.
+Discuss the build context, image layers, cache and why `.dockerignore` excludes local virtual environments and secrets.
 
-## Part 4 — Run a container manually
+## Part 5 — Run a container manually
 
 ```bash
 docker run -d \
@@ -89,7 +105,7 @@ docker run -d \
   homelab-portal:1.0
 ```
 
-Open <http://localhost:8080> and add a sample server record.
+Open `http://CT-IP:8080` from a computer that can reach the CT.
 
 Explain:
 
@@ -100,7 +116,7 @@ Explain:
 - `-v`: named volume for persistent database storage.
 - `--restart`: restart policy.
 
-## Part 5 — Inspect and manage the container
+## Part 6 — Inspect and manage the container
 
 ```bash
 docker ps
@@ -122,7 +138,9 @@ ls -la
 
 The application should run as a non-root user.
 
-## Part 6 — Prove volume persistence
+## Part 7 — Prove volume persistence
+
+Add a sample server record in the portal. Then remove the container:
 
 ```bash
 docker stop homelab-portal-lab
@@ -131,9 +149,9 @@ docker rm homelab-portal-lab
 
 Run the same `docker run` command again with the same volume name. The server records should still exist.
 
-Explain that removing a container does not remove a named volume. Do not run `docker volume rm` until the class has discussed data loss.
+Explain that removing a container does not remove a named volume.
 
-## Part 7 — Use Docker Compose
+## Part 8 — Use Docker Compose
 
 Stop and remove the manually created container first:
 
@@ -161,7 +179,7 @@ docker compose up -d
 
 **Important:** `docker compose down -v` deletes the named database volume. Do not use it if students need to retain their records.
 
-## Part 8 — Student exercises
+## Part 9 — Student exercises
 
 1. Change the host port from 8080 to 8090. Which side of the port mapping changed?
 2. Add a custom container name and explain why names are useful.
@@ -172,13 +190,13 @@ docker compose up -d
 7. Build a second image tag, such as `homelab-portal:1.1`.
 8. Change the restart policy and explain the difference.
 9. Explain why API tokens belong in environment configuration, not in the Dockerfile.
-10. Explain the difference between a Docker image, a running container, and a volume.
+10. Explain the difference between a Docker image, a running container and a volume.
 
-## Part 9 — Optional advanced exercise: PostgreSQL
+## Part 10 — Optional advanced exercise: PostgreSQL
 
-The default Compose lab uses SQLite so that the first deployment is simple. As an advanced exercise, add a PostgreSQL service to Compose, create a persistent database volume, and configure the portal's `DATABASE_URL` to use the PostgreSQL service name as its hostname.
+The default Compose lab uses SQLite so that the first deployment is simple. As an advanced exercise, add a PostgreSQL service to Compose, create a persistent database volume and configure the portal's `DATABASE_URL` to use the PostgreSQL service name as its hostname.
 
-Students should learn service-name DNS on a Compose network, database credentials, readiness/health checks, and persistent database storage. Do not expose PostgreSQL's port to the LAN unless the exercise specifically requires it.
+Students should learn service-name DNS on a Compose network, database credentials, readiness/health checks and persistent database storage. Do not expose PostgreSQL's port to the LAN unless the exercise specifically requires it.
 
 ## Cleanup
 
@@ -196,11 +214,12 @@ docker compose down -v
 
 Suggested flow for a 2–3 hour practical:
 
-1. 20 min — Docker concepts and installation.
-2. 25 min — Dockerfile walkthrough and image build.
-3. 30 min — Run, publish ports and test the app.
-4. 25 min — Logs, exec, inspect, stats and health.
-5. 20 min — Named volume and persistence experiment.
-6. 30 min — Docker Compose and student exercises.
+1. 20 min — CT preparation and Docker concepts.
+2. 25 min — Docker installation and verification.
+3. 25 min — Dockerfile walkthrough and image build.
+4. 25 min — Run, publish ports and test the app.
+5. 20 min — Logs, exec, inspect, stats and health.
+6. 20 min — Named volume and persistence experiment.
+7. 25 min — Docker Compose and student exercises.
 
 Ask students to explain each command before running it. The goal is to understand the container lifecycle, not just copy commands.
