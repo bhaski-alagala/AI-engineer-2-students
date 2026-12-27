@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4"><h2>HomeLab Web Links</h2><a href="/add-weblink" class="btn btn-primary">+ Add Web Link</a></div>
+<div class="row">
+{% for link in links %}
+<div class="col-md-4 mb-4"><div class="card shadow-sm h-100"><div class="card-body">
+<h5 class="card-title">{{ link.name }}</h5><span class="badge bg-primary mb-2">{{ link.category }}</span>
+<p class="card-text">{{ link.description }}</p>
+<div class="mb-3"><a href="{{ link.url }}" target="_blank" rel="noopener noreferrer" class="btn btn-success">Open DNS</a>
+{% if link.dynamic_ip_url %}<a href="{{ link.dynamic_ip_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">Open IP</a>{% endif %}</div>
+<a href="/edit-weblink/{{ link.id }}" class="btn btn-sm btn-warning">Edit</a>
+<form method="post" action="/delete-weblink/{{ link.id }}" style="display:inline"><button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Delete this web link?')">Delete</button></form>
+</div></div></div>
+{% else %}
+<p class="text-muted">No links added yet. Select Add Web Link to begin.</p>
+{% endfor %}
+</div>
+{% endblock %}
