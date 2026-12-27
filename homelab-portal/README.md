@@ -73,7 +73,7 @@ Press **Ctrl+C** to stop the development server.
 
 ## 5. Option B — Run with Docker Compose (recommended for Docker training)
 
-Requirements: Docker Engine and the Docker Compose plugin. Install them using the official guide for your Linux distribution: <https://docs.docker.com/engine/install/>.
+Requirements: Docker Engine and the Docker Compose plugin. Follow the self-contained [Ubuntu Docker installation guide](./docs/DOCKER-INSTALL-UBUNTU.md). For Proxmox LXC, first complete the [CT preparation guide](./docs/PROXMOX-CT-DOCKER-SETUP.md).
 
 From inside `homelab-portal`:
 
