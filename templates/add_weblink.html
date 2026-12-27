@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Add Web Link</h2>
+<form method="post" action="/add-weblink" class="card p-4 shadow-sm">
+<div class="mb-3"><label class="form-label">Name</label><input type="text" name="name" class="form-control" required></div>
+<div class="mb-3"><label class="form-label">DNS URL</label><input type="text" name="url" class="form-control" placeholder="http://service.home.lab" required></div>
+<div class="mb-3"><label class="form-label">Category</label><input type="text" name="category" class="form-control" placeholder="Monitoring / AI / Docker" required></div>
+<div class="mb-3"><label class="form-label">Description</label><input type="text" name="description" class="form-control" required></div>
+<div class="mb-3"><label class="form-label">VMID (optional)</label><input type="number" name="vmid" class="form-control" placeholder="Example: 203"></div>
+<div class="mb-3"><label class="form-label">Protocol</label><select name="protocol" class="form-select"><option value="http">http</option><option value="https">https</option></select></div>
+<div class="mb-3"><label class="form-label">Port (optional)</label><input type="number" name="port" class="form-control" placeholder="Example: 3000"></div>
+<button type="submit" class="btn btn-success">Add Web Link</button> <a href="/weblinks" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}
