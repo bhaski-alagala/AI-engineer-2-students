@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Edit Web Link</h2>
+<form method="post" action="/edit-weblink/{{ link.id }}" class="card p-4 shadow-sm">
+<div class="mb-3"><label class="form-label">Name</label><input type="text" name="name" class="form-control" value="{{ link.name }}" required></div>
+<div class="mb-3"><label class="form-label">DNS URL</label><input type="text" name="url" class="form-control" value="{{ link.url }}" required></div>
+<div class="mb-3"><label class="form-label">Category</label><input type="text" name="category" class="form-control" value="{{ link.category }}" required></div>
+<div class="mb-3"><label class="form-label">Description</label><input type="text" name="description" class="form-control" value="{{ link.description }}" required></div>
+<div class="mb-3"><label class="form-label">VMID (optional)</label><input type="number" name="vmid" class="form-control" value="{{ link.vmid or '' }}"></div>
+<div class="mb-3"><label class="form-label">Protocol</label><select name="protocol" class="form-select"><option value="http" {% if link.protocol == "http" %}selected{% endif %}>http</option><option value="https" {% if link.protocol == "https" %}selected{% endif %}>https</option></select></div>
+<div class="mb-3"><label class="form-label">Port (optional)</label><input type="number" name="port" class="form-control" value="{{ link.port or '' }}"></div>
+<button type="submit" class="btn btn-success">Save Changes</button> <a href="/weblinks" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}
