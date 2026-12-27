@@ -1,0 +1,21 @@
+services:
+  homelab-portal:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: homelab-portal:student
+    container_name: homelab-portal
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: sqlite:////data/homelab.db
+      ENABLE_PROXMOX_POWER_ACTIONS: ${ENABLE_PROXMOX_POWER_ACTIONS:-false}
+    volumes:
+      - homelab_portal_data:/data
+    init: true
+
+volumes:
+  homelab_portal_data:
