@@ -1,0 +1,17 @@
+[Unit]
+Description=AI Home Lab Control Center
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=homelabportal
+Group=homelabportal
+WorkingDirectory=/opt/homelab-portal
+EnvironmentFile=/opt/homelab-portal/.env
+ExecStart=/opt/homelab-portal/.venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8080
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
