@@ -15,3 +15,9 @@ Welcome to the student project repository. Each project has its own folder, setu
 3. Open the project folder you want to study.
 4. Follow that project's README.
 5. Keep passwords, API tokens and local `.env` files private.
+
+## Docker classroom notes
+
+- [Ubuntu Docker Engine installation](./homelab-portal/docs/DOCKER-INSTALL-UBUNTU.md)
+- [Proxmox LXC CT preparation for Docker](./homelab-portal/docs/PROXMOX-CT-DOCKER-SETUP.md)
+- [Docker practical lab](./homelab-portal/docs/DOCKER-LAB.md)
