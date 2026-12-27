@@ -52,7 +52,6 @@ Group=$SERVICE_USER
 WorkingDirectory=$INSTALL_DIR
 EnvironmentFile=$INSTALL_DIR/.env
 Environment=DATABASE_URL=sqlite:////var/lib/homelab-portal/homelab.db
-Environment=ENABLE_PROXMOX_POWER_ACTIONS=false
 ExecStart=$INSTALL_DIR/.venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8080
 Restart=on-failure
 RestartSec=5
