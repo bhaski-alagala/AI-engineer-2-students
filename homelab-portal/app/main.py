@@ -10,6 +10,7 @@ from app.models import Server, WebLink
 from app.proxmox_api import (
     PROXMOX_HOST,
     PROXMOX_PORTAL_VMID,
+    PROXMOX_POWER_ACTIONS_ENABLED,
     get_lxc_ip,
     get_lxc_ip_map,
     get_lxc_status,
@@ -75,6 +76,9 @@ def home(request: Request):
                 "maintenance_servers": maintenance,
                 "live_ips": live_ips,
                 "proxmox_configured": proxmox_is_configured(),
+                "power_actions_enabled": (
+                    PROXMOX_POWER_ACTIONS_ENABLED and proxmox_is_configured()
+                ),
             },
         )
     finally:
@@ -278,6 +282,12 @@ def delete_weblink(link_id: int):
 def confirm_infrastructure(action: str, request: Request):
     if action not in {"start", "shutdown"}:
         return RedirectResponse(url="/", status_code=303)
+    if not PROXMOX_POWER_ACTIONS_ENABLED or not proxmox_is_configured():
+        raise HTTPException(
+            status_code=403,
+            detail="Proxmox power actions are disabled. An administrator must configure "
+                   "Proxmox and set ENABLE_PROXMOX_POWER_ACTIONS=true.",
+        )
     db = SessionLocal()
     try:
         query = db.query(Server)
@@ -297,6 +307,12 @@ def confirm_infrastructure(action: str, request: Request):
 def infrastructure_action(action: str):
     if action not in {"start", "shutdown"}:
         return RedirectResponse(url="/", status_code=303)
+    if not PROXMOX_POWER_ACTIONS_ENABLED:
+        raise HTTPException(
+            status_code=403,
+            detail="Proxmox power actions are disabled. An administrator must set "
+                   "ENABLE_PROXMOX_POWER_ACTIONS=true in .env.",
+        )
     if not proxmox_is_configured():
         raise HTTPException(
             status_code=503,
