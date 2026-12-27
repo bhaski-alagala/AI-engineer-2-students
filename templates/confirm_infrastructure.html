@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Confirm Infrastructure {{ action | capitalize }}</h2>
+<div class="alert alert-warning mt-4">
+{% if action == "shutdown" %}You are about to shut down the containers listed below. The portal CT is excluded when PROXMOX_PORTAL_VMID is configured.
+{% else %}You are about to start the containers listed below.{% endif %}
+</div>
+<table class="table table-bordered table-striped">
+<thead><tr><th>VMID</th><th>Hostname</th><th>Role</th></tr></thead>
+<tbody>{% for server in servers %}<tr><td>{{ server.vmid }}</td><td>{{ server.hostname }}</td><td>{{ server.role }}</td></tr>{% else %}<tr><td colspan="3">No servers registered.</td></tr>{% endfor %}</tbody>
+</table>
+<form method="post" action="/infrastructure/{{ action }}">
+{% if action == "shutdown" %}<button type="submit" class="btn btn-danger">Confirm Shutdown Infrastructure</button>
+{% else %}<button type="submit" class="btn btn-success">Confirm Start Infrastructure</button>{% endif %}
+<a href="/" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}
