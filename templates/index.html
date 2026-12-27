@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Infrastructure Dashboard</h2>
+<div class="row mb-4">
+<div class="col-md-3"><div class="card shadow-sm border-0"><div class="card-body"><h6 class="text-muted">Total Servers</h6><h2 class="fw-bold">{{ total_servers }}</h2></div></div></div>
+<div class="col-md-3"><div class="card shadow-sm border-0"><div class="card-body"><h6 class="text-muted">Running</h6><h2 class="fw-bold text-success">{{ running_servers }}</h2></div></div></div>
+<div class="col-md-3"><div class="card shadow-sm border-0"><div class="card-body"><h6 class="text-muted">Stopped</h6><h2 class="fw-bold text-danger">{{ stopped_servers }}</h2></div></div></div>
+<div class="col-md-3"><div class="card shadow-sm border-0"><div class="card-body"><h6 class="text-muted">Maintenance</h6><h2 class="fw-bold text-warning">{{ maintenance_servers }}</h2></div></div></div>
+</div>
+{% if not proxmox_configured %}<div class="alert alert-info">Proxmox is not configured. Inventory features are available; live status and power controls require Proxmox settings in .env.</div>{% endif %}
+<div class="d-flex gap-2 mb-4">
+<a href="/confirm-infrastructure/start" class="btn btn-success">Start Infrastructure</a>
+<a href="/confirm-infrastructure/shutdown" class="btn btn-danger">Shutdown Infrastructure</a>
+</div>
+<a href="/add-server" class="btn btn-primary mb-3">+ Add Server</a>
+<table class="table table-striped table-bordered">
+<thead><tr><th>VMID</th><th>Hostname</th><th>IP Address</th><th>Role</th><th>Status</th><th>Memory</th><th>Actions</th></tr></thead>
+<tbody>
+{% for server in servers %}
+{% set live = proxmox_map.get(server.vmid) %}
+<tr>
+<td>{{ server.vmid }}</td><td>{{ server.hostname }}</td>
+<td>{% if live_ips.get(server.vmid) %}{{ live_ips.get(server.vmid) }}{% else %}{{ server.ip_address }}{% endif %}</td>
+<td>{{ server.role }}</td>
+<td>{% if live and live.status == "running" %}<span class="badge bg-success">Running</span>{% elif live %}<span class="badge bg-danger">{{ live.status }}</span>{% else %}<span class="badge bg-secondary">{{ server.status }}</span>{% endif %}</td>
+<td>{% if live %}{{ (live.mem / 1024 / 1024) | round(0) }} MB{% else %}-{% endif %}</td>
+<td><a href="/edit-server/{{ server.id }}" class="btn btn-sm btn-warning">Edit</a>
+<form method="post" action="/delete-server/{{ server.id }}" style="display:inline"><button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?')">Delete</button></form></td>
+</tr>
+{% else %}
+<tr><td colspan="7" class="text-center text-muted">No servers added yet. Select Add Server to begin.</td></tr>
+{% endfor %}
+</tbody></table>
+{% endblock %}
