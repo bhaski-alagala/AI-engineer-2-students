@@ -5,6 +5,7 @@ Welcome to the student project repository. Each project has its own folder, setu
 ## Projects
 
 - [HomeLab Portal](./homelab-portal/) — A FastAPI home-lab dashboard used to teach Python web apps, Linux services, Docker, Docker Compose, persistent volumes and optional Proxmox integration.
+- [FreeLLM API — Home Lab Setup](./FreeLLM-API-Home-Lab-Setup/) — Deploy FreeLLMAPI on a dedicated Proxmox Ubuntu VM, configure provider routing and local Gemma4, and connect Claude Desktop.
   - [Project setup guide](./homelab-portal/README.md)
   - [Docker practical lab](./homelab-portal/docs/DOCKER-LAB.md)
 
