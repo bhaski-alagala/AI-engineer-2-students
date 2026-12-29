@@ -674,15 +674,11 @@ These screenshots are stored alongside this guide in `docs/images/`.
 
 ![Proxmox permissions list showing user and API token roles](./images/03-proxmox-permission-list.webp)
 
-### 17.4 Earlier environment configuration draft
-
-![Redacted early environment configuration draft](./images/04-env-configuration-draft.webp)
-
-This is an older draft screenshot. It is included as a record of the configuration stage only. Follow the current example in Section 8 and use the dedicated `portal-ro@pve` account.
-
-### 17.5 Final working HomeLab Portal dashboard
+### 17.4 Final working HomeLab Portal dashboard
 
 ![Final HomeLab Portal dashboard with live Proxmox status and student-safe mode](./images/05-final-dashboard.webp)
+
+An earlier `.env` screenshot was deliberately not published because it showed an outdated root-account setting. The current guide uses the dedicated `portal-ro@pve` read-only account instead.
 
 ## 18. Security and classroom deployment notes
 
