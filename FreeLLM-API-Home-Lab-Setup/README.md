@@ -293,6 +293,18 @@ cd /opt/freellmapi
 sudo HOST_BIND=0.0.0.0 sudo docker compose up -d
 ```
 
+**Important when using sudo:** Do not write `sudo HOST_BIND=0.0.0.0 sudo docker compose ...`. That does not reliably pass the variable to Compose. Use the exact `sudo env HOST_BIND=0.0.0.0 docker compose up -d` command above. Verify the published address:
+
+```bash
+sudo docker compose ps
+```
+
+The PORTS column should show `0.0.0.0:3001->3001/tcp` (or an equivalent wildcard IPv6 binding). If it still shows `127.0.0.1:3001->3001/tcp`, inspect the resolved Compose configuration with:
+
+```bash
+sudo env HOST_BIND=0.0.0.0 docker compose config
+```
+
 Check service state and logs:
 
 ```bash
