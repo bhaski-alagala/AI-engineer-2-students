@@ -355,12 +355,17 @@ FreeLLMAPI routes requests to provider accounts that you configure. Add only pro
 General workflow:
 
 1. Open the gateway dashboard.
-2. Navigate to the provider/key management section.
-3. Select a supported provider.
-4. Enter the provider's API key obtained from its official console.
-5. Save and use the dashboard's connection/test function if available.
-6. Add or enable the model IDs supported by that provider.
-7. Configure routing/model aliases for the clients you use.
+2. Click **Keys** in the top navigation bar. This is where gateway API keys and provider credentials are managed; the exact page layout can vary by version.
+3. Distinguish the two key types:
+   - **Gateway/unified API key:** Used by your desktop client to authenticate to FreeLLMAPI.
+   - **Provider API key:** A credential from a cloud provider, entered only when you want to use your own provider account.
+4. To create a gateway key, use the gateway-key section on the Keys page and create a key for your client. Copy it once and store it securely.
+5. To add a provider credential, use the provider section on the Keys page, select the provider and enter its API key from the provider's official console.
+6. Save and use the dashboard's connection/test function if available.
+7. Add or enable the model IDs supported by that provider.
+8. Configure routing/model aliases for the clients you use.
+
+**Do not confuse enabled models with API keys.** The Models page can show many enabled models, including no-key/shared provider routes. An enabled model does not mean you have a separate personal API key for that model, nor does it guarantee unlimited access. Shared no-key routes may have quotas, rate limits or availability restrictions.
 
 Examples of provider services that may offer free tiers or trial quotas at certain times include Google AI Studio/Gemini, Groq, Cerebras, Mistral and OpenRouter. Availability, eligibility, model lists, quotas and pricing change. Check each provider's current terms and pricing directly; do not assume a permanent free tier.
 
