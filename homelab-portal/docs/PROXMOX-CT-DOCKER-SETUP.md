@@ -14,6 +14,7 @@ Create a separate CT for the Docker practical. Do not change the existing HomeLa
 | Setting | Recommended value |
 |---|---|
 | CT hostname | `docker-lab` |
+| CT ID | Choose an unused ID (classroom example: `139`) |
 | Operating system | Ubuntu Server 24.04 LTS |
 | Architecture | amd64 |
 | Container type | Unprivileged |
@@ -85,12 +86,16 @@ With the CT stopped, open:
 
 **CT → Options → Features → Edit**
 
-Enable:
+Enable these options:
 
-- **Nesting**
-- **Keyctl**
+- **Keyctl** — checked
+- **Nesting** — checked
 
-Keep the CT unprivileged.
+The screenshot below shows the Proxmox Features dialog with both required options enabled. FUSE may also be enabled for this lab, as shown, but it is not one of the two required settings in this guide. Leave NFS, SMB/CIFS and Create Device Nodes disabled unless a separate exercise explicitly requires them.
+
+![Proxmox LXC Features dialog: Keyctl and Nesting enabled](./images/proxmox-lxc-features-keyctl-nesting.svg)
+
+Click **OK** to save the feature settings. Start (or restart) the CT after changing them.
 
 ### Alternative: Proxmox host command line
 
