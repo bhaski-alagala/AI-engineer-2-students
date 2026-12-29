@@ -18,6 +18,10 @@ A practical home-lab dashboard and deployment project. Students learn FastAPI, P
 - Optional systemd installation for automatic startup on Linux.
 - Student-safe Proxmox power-control gate, disabled by default.
 
+## Complete instructor setup record
+
+For the full step-by-step guide covering Proxmox LXC creation, Ubuntu preparation, Docker installation, deployment, API token permissions, troubleshooting and the verified screenshots, see **[docs/full.md](./docs/full.md)**.
+
 ## 1. Fork the teacher's repository
 
 1. Sign in to GitHub.
