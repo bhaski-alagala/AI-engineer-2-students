@@ -7,6 +7,53 @@
 
 ---
 
+## Instructor-tested CT configuration
+
+The instructor has created and booted the following reference container successfully. Students can use it as a known-good example, but must choose a free CT ID and IP address in their own Proxmox network.
+
+| Setting | Verified value |
+|---|---|
+| CT ID | `139` |
+| Hostname | `docker-lab` |
+| Proxmox node | `ai` |
+| OS | Ubuntu Server `24.04.5 LTS` |
+| Architecture | `amd64` |
+| Container | Unprivileged (`unprivileged: 1`) |
+| CPU | 2 cores |
+| Memory | 4096 MiB (4 GB) |
+| Swap | 2048 MiB (2 GB) |
+| Root disk | 20 GB |
+| Network bridge | `vmbr0` |
+| Static IPv4 | `192.168.0.6/24` |
+| Gateway | `192.168.0.1` |
+| LXC features | `fuse=1,keyctl=1,nesting=1` |
+| Proxmox host kernel | `7.0.2-6-pve` |
+
+The instructor verified that the CT received `192.168.0.6/24`, had the default route via `192.168.0.1`, and had approximately 4 GB available memory at first boot. The address `192.168.0.6` is an example from this lab and must not be reused unless it is confirmed free on your network.
+
+### Verified Proxmox configuration
+
+Run on the Proxmox host:
+
+```bash
+pct config 139
+```
+
+Expected key settings (the MAC address and storage volume may differ on another installation):
+
+```text
+arch: amd64
+cores: 2
+features: fuse=1,keyctl=1,nesting=1
+hostname: docker-lab
+memory: 4096
+net0: name=eth0,bridge=vmbr0,firewall=1,gw=192.168.0.1,hwaddr=BC:24:11:98:CD:A1,ip=192.168.0.6/24,type=veth
+ostype: ubuntu
+rootfs: local-lvm:vm-139-disk-0,size=20G
+swap: 2048
+unprivileged: 1
+```
+
 ## 1. Proposed CT specification
 
 Create a separate CT for the Docker practical. Do not change the existing HomeLab Portal CT just to experiment with Docker.
@@ -189,6 +236,35 @@ getent hosts archive.ubuntu.com
 ```
 
 If the IP, gateway or DNS is incorrect, fix networking before installing Docker.
+
+## Instructor's initial Ubuntu preparation
+
+After the first boot, the instructor ran the following preparation commands inside the CT:
+
+```bash
+apt update
+apt upgrade -y
+
+apt install -y \
+    ca-certificates \
+    curl \
+    gnupg \
+    nano \
+    git \
+    vim \
+    net-tools
+```
+
+These packages are basic preparation tools. They do **not** install Docker yet. Continue with [Install Docker Engine and Docker Compose on Ubuntu](./DOCKER-INSTALL-UBUNTU.md) for the Docker installation practical.
+
+The instructor also checked the release and kernel:
+
+```bash
+cat /etc/os-release
+uname -r
+```
+
+Expected release family: Ubuntu 24.04 LTS (Noble). The Proxmox host supplies the container's running kernel, so `uname -r` reports the Proxmox kernel rather than a separate Ubuntu kernel.
 
 ## 6. Security requirements
 
