@@ -203,12 +203,54 @@ sudo systemctl status docker --no-pager
 Verify:
 
 ```bash
-docker --version
-docker compose version
+sudo docker --version
+sudo docker compose version
 sudo docker run --rm hello-world
 ```
 
 Use `sudo` with Docker commands unless you have deliberately configured Docker group access. Membership in the Docker group grants highly privileged access to the host.
+
+### Why does Docker show “permission denied”?
+
+If you run:
+
+```bash
+id
+docker ps
+```
+
+and your groups do not include `docker`, the current Linux user cannot access `/var/run/docker.sock`. This is expected on a standard Ubuntu Docker installation. It does not mean Docker is broken.
+
+**Option 1 — Use sudo (recommended for this student guide):**
+
+Run Docker commands with `sudo`, for example:
+
+```bash
+sudo docker ps
+sudo docker compose ps
+sudo docker compose logs --tail=100 freellmapi
+```
+
+All Docker commands in the remaining steps of this guide use `sudo`. Do not add `sudo` to ordinary commands such as `cd`, `nano` or `ip`.
+
+**Option 2 — Allow your user to run Docker without sudo (optional):**
+
+Only do this on a trusted lab VM when you understand the security impact. The Docker group grants root-equivalent control of the host.
+
+```bash
+sudo usermod -aG docker "$USER"
+```
+
+Then completely log out of the Ubuntu session and log back in (or reboot). Verify the new group membership:
+
+```bash
+id
+docker ps
+```
+
+You should see `docker` in the group list. If it is not present, do not assume the change worked; log out/in again and check `getent group docker`. Until group membership is active, continue using `sudo docker ...`.
+
+For classroom systems, prefer Option 1 unless the instructor intentionally wants students to learn Docker group permissions.
 
 ## 5. Deploy FreeLLMAPI
 
@@ -248,20 +290,20 @@ The upstream documentation shows the Compose service bound to localhost by defau
 
 ```bash
 cd /opt/freellmapi
-HOST_BIND=0.0.0.0 docker compose up -d
+sudo HOST_BIND=0.0.0.0 sudo docker compose up -d
 ```
 
 Check service state and logs:
 
 ```bash
-docker compose ps
-docker compose logs --tail=100 freellmapi
+sudo docker compose ps
+sudo docker compose logs --tail=100 freellmapi
 ```
 
 Follow logs while diagnosing:
 
 ```bash
-docker compose logs -f freellmapi
+sudo docker compose logs -f freellmapi
 ```
 
 The dashboard should be reachable from a LAN browser at:
@@ -277,7 +319,7 @@ Replace the address with the real VM address if different. Do not expose this HT
 The first account registration may require a one-time setup code printed in the application logs. Inspect the logs:
 
 ```bash
-docker compose logs freellmapi
+sudo docker compose logs freellmapi
 ```
 
 Look for the first-run setup code message. Enter the code in the registration flow and create the administrator account. Do not include the code in screenshots or public documentation.
@@ -345,7 +387,7 @@ Inspect the models response and confirm the exact model ID. Do not assume the co
 
 ```bash
 cd /opt/freellmapi
-docker compose exec freellmapi node -e "fetch('http://192.168.0.4:8336/v1/models').then(async r=>console.log(r.status,await r.text())).catch(console.error)"
+sudo docker compose exec freellmapi node -e "fetch('http://192.168.0.4:8336/v1/models').then(async r=>console.log(r.status,await r.text())).catch(console.error)"
 ```
 
 If `host` networking or container DNS differs in your deployment, use the actual reachable LAN address. A successful models request confirms network reachability and the models endpoint only; it does not yet prove that chat completions, streaming or tool calls work.
@@ -444,10 +486,10 @@ Run on the Ubuntu gateway VM:
 hostnamectl
 ip -br addr
 ip route
-docker --version
-docker compose version
+sudo docker --version
+sudo docker compose version
 cd /opt/freellmapi
-docker compose ps
+sudo docker compose ps
 curl -I http://127.0.0.1:3001
 ```
 
@@ -469,8 +511,8 @@ Then verify in the dashboard:
 
 | Symptom | Checks |
 |---|---|
-| Browser cannot open gateway | Confirm VM IP, `docker compose ps`, listening port and firewall |
-| Container exits/restarts | Run `docker compose logs --tail=200 freellmapi` |
+| Browser cannot open gateway | Confirm VM IP, `sudo docker compose ps`, listening port and firewall |
+| Container exits/restarts | Run `sudo docker compose logs --tail=200 freellmapi` |
 | Port only works inside VM | Confirm Compose host binding is set to LAN mode and check network/firewall |
 | Claude Desktop cannot connect | Use origin URL without `/v1`, verify key, check gateway logs |
 | Model test times out | Map the test alias to a faster model; check provider quota and logs |
@@ -483,9 +525,9 @@ Useful commands:
 
 ```bash
 cd /opt/freellmapi
-docker compose ps
-docker compose logs --tail=200 freellmapi
-docker compose restart freellmapi
+sudo docker compose ps
+sudo docker compose logs --tail=200 freellmapi
+sudo docker compose restart freellmapi
 sudo ss -lntp | grep 3001
 sudo ufw status verbose
 ```
@@ -513,10 +555,10 @@ Review upstream release notes and backup first. Then, from the application direc
 
 ```bash
 cd /opt/freellmapi
-docker compose pull
-docker compose up -d
-docker compose ps
-docker compose logs --tail=100 freellmapi
+sudo docker compose pull
+sudo docker compose up -d
+sudo docker compose ps
+sudo docker compose logs --tail=100 freellmapi
 ```
 
 Do not blindly update production/student systems during a class. Test updates in a snapshot or a separate VM first.
@@ -528,7 +570,7 @@ The upstream Compose deployment uses persistent storage for application data. Co
 ```bash
 cd /opt/freellmapi
 docker volume ls
-docker compose config
+sudo docker compose config
 ```
 
 The following example assumes the volume is named `freellmapi-data`. Confirm the actual name in your deployment before running:
@@ -536,12 +578,12 @@ The following example assumes the volume is named `freellmapi-data`. Confirm the
 ```bash
 mkdir -p "$HOME/freellmapi-backups"
 cd /opt/freellmapi
-docker compose stop freellmapi
+sudo docker compose stop freellmapi
 docker run --rm \
   -v freellmapi-data:/data:ro \
   -v "$HOME/freellmapi-backups":/backup \
   alpine tar czf "/backup/freellmapi-$(date +%F).tar.gz" -C /data .
-docker compose start freellmapi
+sudo docker compose start freellmapi
 ```
 
 Securely back up `.env` separately using encrypted storage and restrictive permissions. The backup is incomplete without the original encryption key. Never upload backup archives or `.env` to this public repository.
@@ -602,7 +644,7 @@ Complete the tasks in order and record results without recording secrets.
 
 Students should submit:
 - A diagram of their VM and request flow.
-- Sanitized output of `ip -br addr`, `docker compose ps` and `docker compose version`.
+- Sanitized output of `ip -br addr`, `sudo docker compose ps` and `sudo docker compose version`.
 - Screenshots of the dashboard and client connection with keys/tokens hidden.
 - A short explanation of provider routing and local Gemma4.
 - A troubleshooting note for one issue they solved.
