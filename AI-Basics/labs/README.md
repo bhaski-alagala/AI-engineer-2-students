@@ -82,3 +82,6 @@ pip install faster-whisper "mcp[cli]<2"
 | 20. Class helpdesk | `python helpdesk.py` or web menu 20 | Is the cited page right? | Offer the FAQ as an MCP tool |
 
 Use practice containers for lab 16. Hiding secrets is basic, so never review files that hold passwords. The lab 19 word check is simple: a wrong sentence can still pass. The web helpdesk logs questions but has no login; FAQ approval happens only in the terminal. Do not type personal information.
+
+---
+<p align="center"><sub>Prepared by Bhaskar</sub></p>

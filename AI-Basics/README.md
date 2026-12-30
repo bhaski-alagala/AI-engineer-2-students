@@ -22,3 +22,6 @@ flowchart LR
 ```
 
 **Golden rules:** 🔑 never share keys. 🔍 check AI answers. 🙋 ask a grown-up or teacher before an AI deletes, sends or buys anything.
+
+---
+<p align="center"><sub>Prepared by Bhaskar</sub></p>

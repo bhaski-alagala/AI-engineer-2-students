@@ -11,7 +11,7 @@ canvas{flex:1;min-height:0;width:100%;background:#fff;touch-action:none;cursor:c
 <input type="range" id="size" min="2" max="24" value="4" aria-label="Line size">
 <button id="undo">Undo</button><button id="redo">Redo</button><button id="prev">Previous page</button><span id="num"></span><button id="next">Next page</button>
 <select id="tpl" aria-label="Add a diagram"><option value="">Add diagram…</option><option value="Goal,Think,Act,Observe">Agent loop</option><option value="Question,Search,Pages,LLM,Answer">RAG</option><option value="AI app,MCP client,MCP server,Tool">MCP</option></select>
-<button id="clear">Clear page</button><button id="save">Save PNG</button></nav>
+<button id="clear">Clear page</button><button id="save">Save PNG</button><small>Prepared by Bhaskar</small></nav>
 <canvas id="c" aria-label="Whiteboard"></canvas>
 <script>
 const $=id=>document.getElementById(id),c=$('c'),x=c.getContext('2d');

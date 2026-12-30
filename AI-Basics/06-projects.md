@@ -192,3 +192,6 @@ flowchart LR
   N --> B[💻 Laptop browser alert]
 ```
 **LLM** means Large Language Model. Setup steps are in [apps](apps/).
+
+---
+<p align="center"><sub>Prepared by Bhaskar</sub></p>

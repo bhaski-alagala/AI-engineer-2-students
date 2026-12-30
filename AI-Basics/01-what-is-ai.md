@@ -46,3 +46,6 @@ timeline
 
 ## ✏️ Try it
 Name 3 AI things at home. For each: what goes in, what comes out, and how could it be wrong?
+
+---
+<p align="center"><sub>Prepared by Bhaskar</sub></p>
