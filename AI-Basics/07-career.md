@@ -29,3 +29,6 @@ Freshers: learn Linux, networking, Git, Python and Docker first. Experienced adm
 3. How do you know a new model is better?
 
 Job titles differ (AI Operations, MLOps meaning Machine Learning Operations, Platform Engineer, AI Engineer). Compare real job adverts each month. A course builds skills and proof of work; it cannot promise a job.
+
+---
+<p align="center"><sub>Prepared by Bhaskar</sub></p>

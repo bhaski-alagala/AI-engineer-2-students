@@ -56,3 +56,6 @@ flowchart TD
   Q -->|Facts from my documents| R[RAG]
 ```
 ⚠️ Install only trusted add-ons. Text from web pages or files can try to trick an agent (**prompt injection**).
+
+---
+<p align="center"><sub>Prepared by Bhaskar</sub></p>

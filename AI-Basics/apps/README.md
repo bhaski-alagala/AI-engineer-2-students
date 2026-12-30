@@ -15,3 +15,6 @@ The public ntfy.sh service lets anyone who knows the topic read it. Never send p
 
 ## Phone question box
 Run `python phone.py`. On the same Wi-Fi, open `http://LAPTOP-OR-VM-IP:8091`. It has no login, so use it only on a trusted home network and stop it with Ctrl+C.
+
+---
+<p align="center"><sub>Prepared by Bhaskar</sub></p>

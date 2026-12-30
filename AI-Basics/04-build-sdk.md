@@ -54,3 +54,6 @@ python -c 'from tinyai import TinyAI; print(TinyAI().ask("What is AI?"))'
 ```
 ## Step 5: Grow it
 ✅ Friendly errors ✅ Retries ✅ Tests with a fake server ✅ README ✅ Version numbers
+
+---
+<p align="center"><sub>Prepared by Bhaskar</sub></p>

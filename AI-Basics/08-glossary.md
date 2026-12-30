@@ -16,3 +16,6 @@
 | SSH | Secure Shell | Safe remote login |
 | VPN | Virtual Private Network | Private tunnel |
 | JSON | JavaScript Object Notation | Text format for data |
+
+---
+<p align="center"><sub>Prepared by Bhaskar</sub></p>

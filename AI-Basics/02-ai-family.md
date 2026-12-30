@@ -64,3 +64,6 @@ More freedom needs more safety checks.
 
 ## ✏️ Try it
 Is a calculator AI? Is a chatbot an agent? Explain why to a friend.
+
+---
+<p align="center"><sub>Prepared by Bhaskar</sub></p>

@@ -70,3 +70,6 @@ def add(a: int, b: int) -> int:
 mcp.run()
 ```
 Test with `mcp dev server.py` (needs Node.js).
+
+---
+<p align="center"><sub>Prepared by Bhaskar</sub></p>
