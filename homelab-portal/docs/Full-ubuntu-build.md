@@ -447,6 +447,30 @@ git --version
 curl --version
 ```
 
+## 5A. Set Docker group access for a trusted user (optional)
+
+This step applies only if Docker Engine is installed directly on this Ubuntu machine. In the HomeLab Portal project, Docker runs inside the Ubuntu Proxmox CT; it does not change the separate `ubuntu24-golden-image` VM's network or power configuration.
+
+To let the existing login user run Docker commands without `sudo`, use `usermod`:
+
+```bash
+DOCKER_USER="$(whoami)"
+sudo usermod -aG docker "$DOCKER_USER"
+```
+
+Log out and log back in, or run `newgrp docker` in a new shell. Verify:
+
+```bash
+id
+docker version
+docker ps
+docker compose version
+```
+
+Do not use `useradd -G docker` for an existing user: `useradd` creates a new account. Use `usermod -aG` to append an existing account to the group.
+
+**Security:** the Docker group effectively grants root-level control of the machine. Use it only for a trusted administrator on a dedicated lab system. Keep `sudo docker ...` for ordinary student accounts and shared/production systems.
+
 ## 5. Install Docker Engine and Docker Compose
 
 This is the package method actually used and tested in this Ubuntu 24.04 LXC. It installs Ubuntu's packaged Docker Engine and Compose v2 plugin.
