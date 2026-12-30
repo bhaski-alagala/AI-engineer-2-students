@@ -38,7 +38,8 @@ def list_boards():
     result = []
     for row in rows:
         try:
-            count = len(json.loads(row['data']).get('elements', []))
+            payload = json.loads(row['data'])
+            count = len(payload.get('elements', [])) + sum(len(page.get('elements', [])) for page in payload.get('pages', []))
         except Exception:
             count = 0
         result.append({k: row[k] for k in ('id','title','description','created_at','updated_at')} | {'element_count': count})
