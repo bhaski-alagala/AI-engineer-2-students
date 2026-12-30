@@ -14,6 +14,7 @@ Read in order. Each chapter has a story, pictures and something to try.
 | [8. Word book](08-glossary.md) 📚 | Full forms of new terms | any time |
 | [Laptop and phone apps](apps/) 📱 | Reminder and question box | 30 min |
 | [Labs 1–5](labs/) 🧪 | Working code for the first five projects | 3 h |
+| [Instructor guide](INSTRUCTOR-GUIDE.md) 👨‍🏫 | 16 weekly class plans | for the teacher |
 | [Whiteboard app](whiteboard/) 🎨 | Draw and explain ideas | 15 min |
 
 ```mermaid
