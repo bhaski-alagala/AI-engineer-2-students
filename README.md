@@ -8,6 +8,7 @@ Welcome to the student project repository. Each project has its own folder and s
 - [FreeLLM API — Home Lab Setup](./FreeLLM-API-Home-Lab-Setup/)
 - [Docker for AI Students — Four-Week Practical Course](./docker-for-ai-students/)
 - [AI Basics — A Picture Book for My Students](./AI-Basics/)
+- [Home Lab Tools](./home-lab-tools/)
 
 ## Student workflow
 
