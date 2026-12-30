@@ -1,5 +1,7 @@
 # 🤖 Chapter 5: Home lab and your first agent
 
+> **New words:** **MCP** = Model Context Protocol · **VM** = Virtual Machine · **vCPU** = Virtual Central Processing Unit · **GPU** = Graphics Processing Unit
+
 ## 5.1 VM or CT?
 | | 🖥️ VM | 📦 CT (LXC) |
 |---|---|---|

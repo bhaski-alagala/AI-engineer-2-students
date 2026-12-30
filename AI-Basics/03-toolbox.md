@@ -1,5 +1,7 @@
 # 🧰 Chapter 3: AI's toolbox
 
+> **New words:** **RAG** = Retrieval-Augmented Generation · **MCP** = Model Context Protocol · **API** = Application Programming Interface
+
 ## 3.1 The robot chef 👩‍🍳
 | Part | Kitchen picture | Meaning |
 |---|---|---|

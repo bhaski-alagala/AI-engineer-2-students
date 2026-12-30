@@ -1,5 +1,7 @@
 # 🧠 Chapter 1: What is AI?
 
+> **New words:** **MCP** = Model Context Protocol
+
 ## 1.1 A story
 You saw many cats, so now you can spot a new one. **Artificial Intelligence (AI)** is software that does tasks that usually need human-like thinking: seeing, understanding words, deciding, creating.
 

@@ -1,5 +1,7 @@
 # 👨‍👩‍👧 Chapter 2: The AI family
 
+> **New words:** **ML** = Machine Learning · **Gen AI** = Generative AI · **LLM** = Large Language Model · **RAG** = Retrieval-Augmented Generation
+
 ## 2.1 Boxes inside boxes
 ```mermaid
 flowchart TB
