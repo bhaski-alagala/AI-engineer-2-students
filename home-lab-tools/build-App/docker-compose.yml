@@ -1,8 +1,20 @@
 services:
   whiteboard:
     build: .
-    image: bhaskar-whiteboard:1.0
+    image: bhaskar-whiteboard:2.0
     container_name: bhaskar-whiteboard
     ports:
-      - "3000:80"
+      - "3000:8000"
+    environment:
+      - DATA_DIR=/app/data
+    volumes:
+      - whiteboard-data:/app/data
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+volumes:
+  whiteboard-data:

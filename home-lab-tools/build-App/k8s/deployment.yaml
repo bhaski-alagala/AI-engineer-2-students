@@ -2,8 +2,12 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: whiteboard
+  labels:
+    app: whiteboard
 spec:
-  replicas: 2
+  replicas: 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: whiteboard
@@ -14,11 +18,37 @@ spec:
     spec:
       containers:
         - name: whiteboard
-          image: bhaskar-whiteboard:1.0
+          image: bhaskar-whiteboard:2.0
           imagePullPolicy: Never
           ports:
-            - containerPort: 80
+            - name: http
+              containerPort: 8000
+          env:
+            - name: DATA_DIR
+              value: /app/data
+          volumeMounts:
+            - name: whiteboard-data
+              mountPath: /app/data
           readinessProbe:
             httpGet:
-              path: /
-              port: 80
+              path: /api/health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: 8000
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: "1"
+              memory: 512Mi
+      volumes:
+        - name: whiteboard-data
+          persistentVolumeClaim:
+            claimName: whiteboard-data

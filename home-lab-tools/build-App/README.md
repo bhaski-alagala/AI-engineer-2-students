@@ -1,103 +1,110 @@
-# Build App: Bhaskar's Whiteboard
+# Bhaskar's Whiteboard
 
-An example of running [Excalidraw](https://github.com/excalidraw/excalidraw) on your home lab, first with Docker and then with Kubernetes (K3s).
+A standalone, self-hosted student whiteboard. This version does **not** use Excalidraw or an Excalidraw container/image. It includes a board gallery, create/open/delete boards, drawing tools, undo/redo, PNG export, and server-side persistence using SQLite.
 
-**You need:** an Ubuntu VM on Proxmox (2 vCPU, 4 GB RAM, 30 GB disk), internet access and `sudo`.
+## What changed
 
-| File | Purpose |
-|---|---|
-| `Dockerfile` | Official Excalidraw image plus the board name |
-| `brand.sh` | Adds the name to the tab title and the page |
-| `docker-compose.yml` | Runs it with Docker |
-| `k8s/pod.yaml` | One Pod |
-| `k8s/service.yaml` | Opens the Pod on port 30080 |
-| `k8s/deployment.yaml` | Self-healing version with 2 Pods |
+The earlier project was only a branded copy of the Excalidraw static frontend. Its canvas data lived in each browser's local storage, and the app did not have its own board-management API or database. The new app uses a small Flask API and stores board records and drawing data in SQLite under a persistent Docker volume.
 
-## Part 1: Docker
+## Requirements
 
-1. Install Docker ([guide](../../homelab-portal/docs/DOCKER-INSTALL-UBUNTU.md)).
-2. Get the files:
-   ```bash
-   git clone https://github.com/bhaski-alagala/AI-engineer-2-students.git
-   cd AI-engineer-2-students/home-lab-tools/build-App
-   ```
-3. Build and start:
-   ```bash
-   sudo docker compose up -d --build
-   sudo docker compose ps
-   ```
-4. Open `http://VM-IP:3000`. You should see **Bhaskar's Whiteboard** at the bottom. (`hostname -I` shows the VM IP.)
+- Ubuntu Server VM (2 vCPU, 2 GB RAM, 10 GB disk)
+- Docker Engine and Docker Compose plugin
+- LAN connectivity from student devices
 
-**Your own name:** change `BOARD_NAME` in the `Dockerfile`, then run step 3 again. Do not use `| & < > \` in the name.
-
-## Part 2: Kubernetes (K3s)
-
-Use the same VM, and finish Part 1 first so the image exists.
-
-1. Install K3s:
-   ```bash
-   curl -sfL https://get.k3s.io | sh -
-   sudo k3s kubectl get nodes
-   ```
-   Wait until the node is `Ready`.
-2. Copy your image from Docker into K3s (they keep separate image stores):
-   ```bash
-   sudo docker save bhaskar-whiteboard:1.0 | sudo k3s ctr images import -
-   ```
-3. Create the Pod and the Service:
-   ```bash
-   sudo k3s kubectl apply -f k8s/pod.yaml -f k8s/service.yaml
-   sudo k3s kubectl get pods,svc
-   ```
-4. Open `http://VM-IP:30080`.
-
-### Look inside
+## Install with Docker Compose
 
 ```bash
-sudo k3s kubectl describe pod bhaskar-whiteboard
-sudo k3s kubectl logs bhaskar-whiteboard
+git clone https://github.com/bhaski-alagala/AI-engineer-2-students.git
+cd AI-engineer-2-students/home-lab-tools/build-App
+sudo docker compose up -d --build
+sudo docker compose ps
 ```
 
-## Part 3: Pod vs Deployment
+Open `http://VM-IP:3000` from a browser. Run `hostname -I` to find the VM IP.
 
-Delete the Pod. It does **not** come back:
+The build uses Python, Flask and Gunicorn. It does not pull `excalidraw/excalidraw`.
+
+## First test
+
+1. Open the site and click **New board**.
+2. Enter a board name and select **Create board**.
+3. Draw using Pen, Line, Rectangle, Ellipse, Arrow or Text.
+4. Refresh the browser. The board should remain in the gallery.
+5. Reopen it and confirm the drawing remains.
+6. Try Undo, Redo and Export PNG.
+
+## Data persistence and backup
+
+SQLite is stored in the named Docker volume `whiteboard-data`. It survives container replacement and `docker compose down`. Do not use `docker compose down -v` unless you intend to delete all boards.
+
+Check the actual volume name:
 
 ```bash
-sudo k3s kubectl delete pod bhaskar-whiteboard
+sudo docker volume ls | grep whiteboard
 ```
 
-Now use a Deployment:
+Back up the volume while the application is stopped (replace the volume name if Compose prefixed it differently):
 
 ```bash
-sudo k3s kubectl apply -f k8s/deployment.yaml
-sudo k3s kubectl get pods
+sudo docker compose stop
+sudo docker run --rm -v build-app_whiteboard-data:/data:ro -v "$PWD":/backup alpine tar czf /backup/whiteboard-data-backup.tar.gz -C /data .
+sudo docker compose start
 ```
 
-Delete one of its Pods (copy a name from the list) and watch a new one appear:
+Useful commands:
 
 ```bash
-sudo k3s kubectl delete pod POD-NAME
-sudo k3s kubectl get pods
-```
-
-## Troubleshooting
-
-| Problem | Fix |
-|---|---|
-| `ErrImageNeverPull` | Repeat Part 2, step 2 |
-| Page does not open | Check the VM IP, port and firewall |
-| Old name still shows | Hard refresh or use a private window |
-
-## Good to know
-
-- Drawings are saved in **your browser**, not in the container. Export important work to a file.
-- **Live collaboration** and share links still use Excalidraw's public online services, and may need HTTPS. This setup does not host them.
-- This example uses the `latest` image and is for learning, not production. Do not expose it to the internet.
-- With more than one K3s node, use an image registry instead of importing by hand.
-
-## Clean up
-
-```bash
-sudo k3s kubectl delete -f k8s/deployment.yaml -f k8s/service.yaml
+sudo docker compose logs -f whiteboard
+sudo docker compose restart whiteboard
 sudo docker compose down
+sudo docker compose up -d --build
+curl http://localhost:3000/api/health
 ```
+
+Expected health response: `{"status":"ok"}`.
+
+## Kubernetes (K3s) — single-node learning deployment
+
+The app uses SQLite. The manifests intentionally use **one replica** and a persistent volume claim. Do not scale this Deployment across multiple pods/nodes: independent pods must not each write to a separate local SQLite database. For a multi-node / production classroom setup, migrate to PostgreSQL and shared storage.
+
+Build and import the image on the K3s node:
+
+```bash
+sudo docker build -t bhaskar-whiteboard:2.0 .
+sudo docker save bhaskar-whiteboard:2.0 | sudo k3s ctr images import -
+```
+
+Apply manifests and verify:
+
+```bash
+sudo k3s kubectl apply -f k8s/
+sudo k3s kubectl get pods,pvc,svc
+```
+
+Open `http://VM-IP:30080`.
+
+```bash
+sudo k3s kubectl logs deploy/whiteboard
+sudo k3s kubectl describe pod -l app=whiteboard
+```
+
+The PVC uses the default K3s local-path provisioner on a single-node lab. Back up the PV's data directory on the node.
+
+## Firewall
+
+On a trusted LAN, allow only your local subnet (change the subnet to match your network):
+
+```bash
+sudo ufw allow from 192.168.0.0/24 to any port 3000 proto tcp
+```
+
+For K3s use NodePort `30080`.
+
+## Current scope and next steps
+
+This is a foundational classroom whiteboard, not yet a real-time collaborative application. It has no login/roles, live cursors, simultaneous editing, per-student private workspaces or TLS. Anyone who can reach it can view and edit the boards. Keep it on a trusted LAN until authentication and access controls are added. A sensible next milestone is student/teacher accounts, followed by PostgreSQL and live collaboration.
+
+---
+
+**Prepared by Bhaskar · Bhaskar's Home Lab · 2026**
