@@ -1,6 +1,6 @@
 # 🚀 Chapter 6: Twenty real projects
 
-**The AI (Artificial Intelligence) runs on your laptop, a VM (Virtual Machine) or a model service. Your Android phone is usually the screen.** Projects 1–5 can start with the [phone question box and reminder app](apps/). The others are lab assignments you build yourself.
+**The AI (Artificial Intelligence) runs on your laptop, a VM (Virtual Machine) or a model service. Your Android phone is usually the screen.** Starter code and lab steps for all 20 are in [labs](labs/) and Chapter 9.
 
 **For each one:** draw it → build small → test wrong input → write a README → demo.
 

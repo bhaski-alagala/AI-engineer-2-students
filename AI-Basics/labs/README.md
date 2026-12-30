@@ -70,3 +70,15 @@ pip install faster-whisper "mcp[cli]<2"
 **Android:** labs 12 and 13 use the web page (restart `web.py`). For lab 11, record on the phone and copy the file over. Lab 14 is used through an MCP app on the laptop. Lab 15 sends an ntfy alert when `NTFY_TOPIC` is set (see [apps](../apps/)).
 
 ⚠️ Record people only with their consent. Lab 11 downloads a speech model on first use, then sends the transcript to your model service. Hiding secrets in lab 13 is basic and can miss things, so paste made-up or cleaned logs only. Labs 12 and 15 report facts without AI and check only the machine they run on.
+
+## Labs 16–20
+
+| Lab | Run | Check | Challenge |
+|---|---|---|---|
+| 16. Docker helper | `python docker_helper.py` | Does it restart only after `yes`? | Log each restart |
+| 17. Code review | `python review.py` inside a Git repository | Is each finding real? | Review one staged file |
+| 18. Research team | Put `.txt` notes in `sources`, then `python team.py` | Does each claim appear in the notes? | Add an editor agent |
+| 19. Agent scorecard | `python scorecard.py` | Read every FAIL | Add 5 of your own cases |
+| 20. Class helpdesk | `python helpdesk.py` or web menu 20 | Is the cited page right? | Offer the FAQ as an MCP tool |
+
+Use practice containers for lab 16. Hiding secrets is basic, so never review files that hold passwords. The lab 19 word check is simple: a wrong sentence can still pass. The web helpdesk logs questions but has no login; FAQ approval happens only in the terminal. Do not type personal information.
