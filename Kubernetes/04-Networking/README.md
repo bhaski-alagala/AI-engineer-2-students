@@ -4,11 +4,13 @@ Do not confuse a node IP, Pod IP, Service IP and external IP.
 
 ## Lessons
 - [CNI and networking model](./CNI-and-Networking-Model.md)
+- [Install Calico for the kubeadm lab](./Install-Calico.md)
 - [ClusterIP](./ClusterIP.md)
 - [NodePort](./NodePort.md)
 - [LoadBalancer](./LoadBalancer.md)
 - [Ingress](./Ingress.md)
 - [DNS](./DNS.md)
+- [Advanced networking](./Advanced-Networking.md)
 
 | Network/resource | Purpose |
 |---|---|
