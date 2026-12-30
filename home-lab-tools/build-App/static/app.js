@@ -62,21 +62,24 @@ function normalizedBox(e){let{x,y,w,h}=e;if(w<0){x+=w;w=-w}if(h<0){y+=h;h=-h}ret
 function bounds(e){if(e.type==='pen'){const pts=e.points||[];if(!pts.length)return{x:0,y:0,w:0,h:0};const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);return{x:Math.min(...xs),y:Math.min(...ys),w:Math.max(...xs)-Math.min(...xs),h:Math.max(...ys)-Math.min(...ys)}}if(e.type==='line'||e.type==='arrow')return{x:Math.min(e.x1,e.x2),y:Math.min(e.y1,e.y2),w:Math.abs(e.x2-e.x1),h:Math.abs(e.y2-e.y1)};if(e.type==='text'){ctx.save();ctx.font=(e.fontSize||34)+'px system-ui';const w=Math.max(20,...String(e.text||'').split('\n').map(t=>ctx.measureText(t).width));ctx.restore();return{x:e.x,y:e.y,w,h:(e.fontSize||34)*1.3*String(e.text||'').split('\n').length}}return normalizedBox(e)}
 function hitTest(p){for(let i=elements.length-1;i>=0;i--){const b=bounds(elements[i]);if(p.x>=b.x-8&&p.x<=b.x+b.w+8&&p.y>=b.y-8&&p.y<=b.y+b.h+8)return elements[i]}return null}
 function selectTool(tool){currentTool=tool;document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===tool));canvas.style.cursor=tool==='text'?'text':tool==='eraser'?'cell':'crosshair'}
-function openCanvasTextEditor(p){
- const viewport=$('canvasViewport'),rect=canvas.getBoundingClientRect(),vr=viewport.getBoundingClientRect();
- const scaleX=rect.width/canvas.width,scaleY=rect.height/canvas.height;
+function openCanvasTextEditor(p,pointerEvent){
+ const previous=$('canvasTextEditor');if(previous)previous.remove();
+ const rect=canvas.getBoundingClientRect();
+ const scaleY=rect.height/canvas.height;
  const editor=document.createElement('textarea');
  editor.id='canvasTextEditor';editor.className='canvas-text-editor';editor.placeholder='Type here…';editor.setAttribute('aria-label','Text on whiteboard');
- editor.style.position='absolute';
- editor.style.left=(rect.left-vr.left+viewport.scrollLeft+p.x*scaleX)+'px';
- editor.style.top=(rect.top-vr.top+viewport.scrollTop+p.y*scaleY)+'px';
- editor.style.width=Math.max(220,320*scaleX)+'px';editor.style.height=Math.max(84,110*scaleY)+'px';
+ // Use viewport-independent screen coordinates. An absolutely positioned editor inside
+ // the scrolling canvas can be clipped or placed outside the visible area.
+ editor.style.position='fixed';
+ editor.style.left=Math.max(8,Math.min((pointerEvent?.clientX??rect.left+20),window.innerWidth-240))+'px';
+ editor.style.top=Math.max(8,Math.min((pointerEvent?.clientY??rect.top+20),window.innerHeight-120))+'px';
+ editor.style.width='320px';editor.style.height='110px';
  editor.style.minWidth='180px';editor.style.minHeight='64px';editor.style.maxWidth='min(520px,70vw)';
- editor.style.zIndex='1000';editor.style.boxSizing='border-box';
+ editor.style.zIndex='2147483000';editor.style.boxSizing='border-box';
  editor.style.fontSize=Math.max(16,(Number($('sizeInput').value)||4)*8*scaleY)+'px';
  editor.style.color=$('colorInput').value;editor.style.border='2px solid #6658d3';
  editor.style.background='#ffffff';editor.style.padding='7px';editor.style.resize='both';
- editor.style.pointerEvents='auto';viewport.appendChild(editor);
+ editor.style.pointerEvents='auto';document.body.appendChild(editor);
  let finished=false;
  const finish=save=>{
   if(finished)return;finished=true;const value=editor.value.trim();
@@ -85,11 +88,12 @@ function openCanvasTextEditor(p){
  };
  editor.addEventListener('pointerdown',ev=>ev.stopPropagation());
  editor.addEventListener('keydown',ev=>{if(ev.key==='Escape'){ev.preventDefault();finish(false)}else if(ev.key==='Enter'&&(ev.ctrlKey||ev.metaKey)){ev.preventDefault();finish(true)}});
- editor.addEventListener('blur',()=>finish(true));editor.focus();
+ editor.addEventListener('blur',()=>finish(true));
+ requestAnimationFrame(()=>{editor.focus();editor.setSelectionRange(0,0)});
 }
 
 function beginDraw(e){if(!activeBoard)return;const p=pointFromEvent(e);ensureCanvasFor(p);
-if(currentTool==='text'){openCanvasTextEditor(p);return}
+if(currentTool==='text'){openCanvasTextEditor(p,e);return}
 canvas.setPointerCapture(e.pointerId);
 if(currentTool==='eraser'){const found=hitTest(p);if(found){snapshot();elements=elements.filter(x=>x.id!==found.id);if(selectedId===found.id)selectedId=null;draw();scheduleSave()}return}
 if(currentTool==='pen'){snapshot();drawing=true;activeElement={id:uid(),type:'pen',points:[p],color:$('colorInput').value,size:Number($('sizeInput').value)};elements.push(activeElement);draw();return}
