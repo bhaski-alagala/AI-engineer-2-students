@@ -12,6 +12,34 @@ The earlier project was only a branded copy of the Excalidraw static frontend. I
 - Docker Engine and Docker Compose plugin
 - LAN connectivity from student devices
 
+## How to test on your Ubuntu VM
+
+First, check out the new branch:
+
+```bash
+cd ~/AI-engineer-2-students
+
+git fetch origin
+git checkout whiteboard-v2
+git pull origin whiteboard-v2
+
+cd home-lab-tools/build-App
+```
+
+Build and run:
+
+```bash
+sudo docker compose up -d --build
+
+sudo docker compose ps
+```
+
+Open the whiteboard in your browser:
+
+`http://192.168.0.20:3000`
+
+After confirming that the whiteboard is working, share your next improvement requests. We will use your feedback to plan and implement the next features.
+
 ## Install with Docker Compose
 
 ```bash
