@@ -1,0 +1,59 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Class Whiteboard</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font-family:system-ui,sans-serif}
+body{display:flex;flex-direction:column;background:#243b6b}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:8px;color:#fff;align-items:center}
+button,select{font:inherit;padding:6px 10px;border:2px solid transparent;border-radius:6px;background:#fff;color:#172033}
+button[aria-pressed=true]{background:#ffd447;border-color:#fff}
+canvas{flex:1;min-height:0;width:100%;background:#fff;touch-action:none;cursor:crosshair}
+</style></head><body>
+<nav id="bar"><span id="tools"></span><input type="color" id="color" value="#1d4ed8" aria-label="Colour">
+<input type="range" id="size" min="2" max="24" value="4" aria-label="Line size">
+<button id="undo">Undo</button><button id="redo">Redo</button><button id="prev">Previous page</button><span id="num"></span><button id="next">Next page</button>
+<select id="tpl" aria-label="Add a diagram"><option value="">Add diagram…</option><option value="Goal,Think,Act,Observe">Agent loop</option><option value="Question,Search,Pages,LLM,Answer">RAG</option><option value="AI app,MCP client,MCP server,Tool">MCP</option></select>
+<button id="clear">Clear page</button><button id="save">Save PNG</button></nav>
+<canvas id="c" aria-label="Whiteboard"></canvas>
+<script>
+const $=id=>document.getElementById(id),c=$('c'),x=c.getContext('2d');
+let pages=[[]],p=0,redo=[],tool='pen',cur=null;
+try{const s=JSON.parse(localStorage.getItem('board'));if(s?.length)pages=s}catch{}
+const store=()=>{try{localStorage.setItem('board',JSON.stringify(pages))}catch{}};
+for(const t of ['pen','highlight','line','arrow','box','circle','text','eraser']){
+ const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',t===tool);
+ b.onclick=()=>{tool=t;[...$('tools').children].forEach(e=>e.setAttribute('aria-pressed',e===b))};$('tools').append(b)}
+function shape(s){
+ const [a,b]=[s.pts[0],s.pts.at(-1)];
+ x.strokeStyle=x.fillStyle=s.color;x.lineWidth=s.size;x.lineCap=x.lineJoin='round';x.globalAlpha=1;
+ if(s.t==='highlight'){x.globalAlpha=.35;x.lineWidth=s.size*4}
+ if(s.t==='text'){x.font=`${16+s.size*2}px system-ui`;x.fillText(s.text,a[0],a[1]);return}
+ x.beginPath();
+ if(s.t==='pen'||s.t==='highlight'){x.moveTo(...a);s.pts.forEach(q=>x.lineTo(...q))}
+ else if(s.t==='box')x.rect(a[0],a[1],b[0]-a[0],b[1]-a[1]);
+ else if(s.t==='circle')x.ellipse((a[0]+b[0])/2,(a[1]+b[1])/2,Math.abs(b[0]-a[0])/2,Math.abs(b[1]-a[1])/2,0,0,7);
+ else{x.moveTo(...a);x.lineTo(...b);if(s.t==='arrow'){const g=Math.atan2(b[1]-a[1],b[0]-a[0]),h=10+s.size*2;
+  for(const d of [-.5,.5]){x.moveTo(...b);x.lineTo(b[0]-h*Math.cos(g+d),b[1]-h*Math.sin(g+d))}}}
+ x.stroke()}
+function draw(){x.globalAlpha=1;x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);pages[p].forEach(shape);if(cur)shape(cur);$('num').textContent=`Page ${p+1}/${pages.length}`}
+function fit(){c.width=c.clientWidth;c.height=c.clientHeight;draw()}
+const pos=e=>[e.offsetX,e.offsetY];
+const bounds=s=>{const X=s.pts.map(q=>q[0]),Y=s.pts.map(q=>q[1]);const w=s.t==='text'?s.text.length*(8+s.size):0;return[Math.min(...X)-10,Math.min(...Y)-(w?30:10),Math.max(...X)+w+10,Math.max(...Y)+10]};
+c.onpointerdown=e=>{const q=pos(e);
+ if(tool==='eraser'){const i=pages[p].findLastIndex(s=>{const[l,t,r,b]=bounds(s);return q[0]>=l&&q[0]<=r&&q[1]>=t&&q[1]<=b});if(i>=0){redo.push(...pages[p].splice(i,1));store();draw()}return}
+ const s={t:tool,color:$('color').value,size:+$('size').value,pts:[q]};
+ if(tool==='text'){const v=prompt('Type your words');if(v){s.text=v;pages[p].push(s);redo=[];store();draw()}return}
+ c.setPointerCapture(e.pointerId);cur=s};
+c.onpointermove=e=>{if(cur){cur.pts.push(pos(e));draw()}};
+c.onpointerup=c.onpointercancel=()=>{if(cur){pages[p].push(cur);cur=null;redo=[];store();draw()}};
+$('undo').onclick=()=>{const s=pages[p].pop();if(s)redo.push(s);store();draw()};
+$('redo').onclick=()=>{const s=redo.pop();if(s)pages[p].push(s);store();draw()};
+const go=n=>{p=Math.max(0,n);if(!pages[p])pages.push([]);redo=[];draw()};
+$('prev').onclick=()=>go(p-1);$('next').onclick=()=>go(p+1);
+$('clear').onclick=()=>{if(confirm('Clear this page?')){pages[p]=[];redo=[];store();draw()}};
+$('save').onclick=()=>{const a=document.createElement('a');a.href=c.toDataURL();a.download=`board-${p+1}.png`;a.click()};
+$('tpl').onchange=e=>{if(!e.target.value)return;const n=e.target.value.split(','),w=c.width/n.length,y=c.height/2,base={color:$('color').value,size:3};
+ n.forEach((text,i)=>{const l=i*w+10,r=(i+1)*w-Math.min(30,w/4);
+  pages[p].push({...base,t:'box',pts:[[l,y-35],[r,y+35]]},{...base,size:0,t:'text',text,pts:[[l+6,y+6]]});
+  if(i<n.length-1)pages[p].push({...base,t:'arrow',pts:[[r,y],[(i+1)*w+10,y]]})});
+ e.target.value='';store();draw()};
+addEventListener('resize',fit);fit();
+</script></body></html>
