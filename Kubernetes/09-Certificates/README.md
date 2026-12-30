@@ -7,6 +7,7 @@ Kubernetes uses TLS and public-key infrastructure to authenticate and protect co
 - [kubeconfig and client certificates](./Kubeconfig-and-Client-Certificates.md)
 - [CertificateSigningRequests](./CertificateSigningRequests.md)
 - [Certificate inspection and renewal](./Certificate-Renewal-and-Inspection.md)
+- [OpenSSL certificate lab](./Certificate-Lab-OpenSSL.md)
 
 | Topic | What students learn |
 |---|---|
@@ -19,6 +20,8 @@ Kubernetes uses TLS and public-key infrastructure to authenticate and protect co
 | CSR API | Requesting certificate signing |
 | Renewal/rotation | Replacing credentials before expiry |
 | Trust chain | How a client validates the issuing CA |
+
+Also compare X.509 certificates with ServiceAccount tokens (JWT-style bearer credentials). They are different authentication mechanisms and should not be confused.
 
 Never commit private keys, kubeconfigs, tokens or sensitive certificates to Git.
 
