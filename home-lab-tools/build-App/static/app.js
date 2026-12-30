@@ -51,7 +51,7 @@ else if(e.type==='rect'){if(e.fill&&e.fill!=='#ffffff')ctx.fillRect(e.x,e.y,e.w,
 else if(e.type==='ellipse'){ctx.beginPath();ctx.ellipse(e.x+e.w/2,e.y+e.h/2,Math.abs(e.w/2),Math.abs(e.h/2),0,0,Math.PI*2);if(e.fill&&e.fill!=='#ffffff')ctx.fill();ctx.stroke()}
 else if(e.type==='shape'){drawShape(e)}
 else if(e.type==='arrow'){drawArrow(e.x1,e.y1,e.x2,e.y2,e.size||4)}
-else if(e.type==='text'){ctx.fillStyle=e.color||'#252b3b';ctx.font=(e.fontSize||34)+'px system-ui, sans-serif';ctx.textBaseline='top';String(e.text||'').split('\\n').forEach((line,i)=>ctx.fillText(line,e.x,e.y+i*(e.fontSize||34)*1.25))}
+else if(e.type==='text'){ctx.fillStyle=e.color||'#252b3b';ctx.font=(e.fontSize||34)+'px system-ui, sans-serif';ctx.textBaseline='top';String(e.text||'').split('\n').forEach((line,i)=>ctx.fillText(line,e.x,e.y+i*(e.fontSize||34)*1.25))}
 ctx.restore()}
 function drawArrow(x1,y1,x2,y2,size){const dx=x2-x1,dy=y2-y1,length=Math.hypot(dx,dy);if(length<1){ctx.beginPath();ctx.arc(x1,y1,Math.max(2,size/2),0,Math.PI*2);ctx.fillStyle=ctx.strokeStyle;ctx.fill();return}const angle=Math.atan2(dy,dx),head=Math.min(Math.max(10,size*4),Math.max(10,length*.45)),half=head*.48,baseX=x2-head*Math.cos(angle),baseY=y2-head*Math.sin(angle),leftX=baseX+half*Math.sin(angle),leftY=baseY-half*Math.cos(angle),rightX=baseX-half*Math.sin(angle),rightY=baseY+half*Math.cos(angle);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(leftX,leftY);ctx.lineTo(rightX,rightY);ctx.closePath();ctx.fillStyle=ctx.strokeStyle;ctx.fill();ctx.strokeStyle=ctx.strokeStyle;ctx.stroke()}
 
