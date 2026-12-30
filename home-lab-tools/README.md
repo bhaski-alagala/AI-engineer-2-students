@@ -181,3 +181,5 @@ This layout needs about 41 GB of RAM plus some for Proxmox itself. With 16 GB, s
 - **Flowise**: archived in August 2026. Use Langflow or Dify.
 
 _List prepared December 2026. Check each project's licence and documentation before use._
+
+Hands-on example: [Build App: Bhaskar's Whiteboard](./build-App/)
