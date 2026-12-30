@@ -84,7 +84,7 @@ flowchart TB
 
 Use a DHCP reservation or a static address approved for your network. Only publish ports students actually need. Do not expose database or model administration ports to the public internet.
 
-## Before the first class
+## Instructor validation checklist\n\nBefore teaching, use the [Instructor Pre-Class Validation Checklist](INSTRUCTOR-PRECLASS-VALIDATION.md) to test the actual Proxmox VM, Docker installation, networking, storage, Compose, and CPU-based AI demo. Record results only after running each lab.\n\n## Before the first class
 
 1. Confirm Proxmox has enough free storage, memory, and CPU.
 2. Download Ubuntu Server 24.04 LTS ISO from the official Ubuntu download page.
