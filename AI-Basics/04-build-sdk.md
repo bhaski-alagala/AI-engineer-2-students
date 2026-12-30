@@ -1,5 +1,7 @@
 # 📦 Chapter 4: Build your own SDK
 
+> **New words:** **API** = Application Programming Interface · **SDK** = Software Development Kit
+
 **API** = the restaurant's order window. **SDK** = a friendly waiter who uses the window for you.
 
 ```mermaid

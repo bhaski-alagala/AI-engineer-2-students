@@ -10,6 +10,9 @@ Read in order. Each chapter has a story, pictures and something to try.
 | [4. Build your own SDK](04-build-sdk.md) 📦 | Step by step in Python | 2 h |
 | [5. Agents and home lab](05-agents-and-lab.md) 🤖 | Proxmox VM, first agent, MCP server | 3 h |
 | [6. Twenty projects](06-projects.md) 🚀 | From beginner to capstone | many weeks |
+| [7. Career path](07-career.md) 💼 | AI administrator, then developer | 1 h |
+| [8. Word book](08-glossary.md) 📚 | Full forms of new terms | any time |
+| [Laptop and phone apps](apps/) 📱 | Reminder and question box | 30 min |
 | [Whiteboard app](whiteboard/) 🎨 | Draw and explain ideas | 15 min |
 
 ```mermaid
