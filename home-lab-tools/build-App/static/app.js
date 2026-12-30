@@ -46,7 +46,8 @@ function drawElement(e){ctx.save();ctx.strokeStyle=e.color||'#252b3b';ctx.fillSt
 if(e.type==='pen'){ctx.beginPath();(e.points||[]).forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke()}
 else if(e.type==='line'){ctx.beginPath();ctx.moveTo(e.x1,e.y1);ctx.lineTo(e.x2,e.y2);ctx.stroke()}
 else if(e.type==='rect'){ctx.strokeRect(e.x,e.y,e.w,e.h)}
-else if(e.type==='ellipse'){ctx.beginPath();ctx.ellipse(e.x+e.w/2,e.y+e.h/2,Math.abs(e.w/2),Math.abs(e.h/2),0,0,Math.PI*2);if(e.fill&&e.fill!=='#ffffff')ctx.fill();ctx.stroke()}\nelse if(e.type==='shape'){drawShape(e)}
+else if(e.type==='ellipse'){ctx.beginPath();ctx.ellipse(e.x+e.w/2,e.y+e.h/2,Math.abs(e.w/2),Math.abs(e.h/2),0,0,Math.PI*2);if(e.fill&&e.fill!=='#ffffff')ctx.fill();ctx.stroke()}
+else if(e.type==='shape'){drawShape(e)}
 else if(e.type==='arrow'){drawArrow(e.x1,e.y1,e.x2,e.y2,e.size||4)}
 else if(e.type==='text'){ctx.font=(e.fontSize||34)+'px system-ui, sans-serif';ctx.textBaseline='top';String(e.text||'').split('\n').forEach((line,i)=>ctx.fillText(line,e.x,e.y+i*(e.fontSize||34)*1.25))}
 ctx.restore()}
