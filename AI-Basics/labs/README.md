@@ -52,3 +52,21 @@ Labs 6 and 8–10 are in the same `cli.py` and `web.py` menu. Restart `web.py` a
 **Android:** labs 6 and 8–10 use the web page. PDFs stay in `docs` on the laptop or VM (Virtual Machine). For lab 7, first copy photos from your phone to the laptop.
 
 ⚠️ Lab 7 sends images, and lab 10 sends page text, to your model service. Use only non-private files. Lab 10 uses simple word matching and cannot read scanned pages. Lab 6 has very little training data, so expect mistakes.
+
+## Labs 11–15
+
+```bash
+pip install faster-whisper "mcp[cli]<2"
+```
+
+| Lab | Run | Check | Challenge |
+|---|---|---|---|
+| 11. Meeting notes maker | `python meeting.py talk.m4a` | Compare with the recording | Add due dates |
+| 12. Disk doctor | Menu 12, type `check` | Compare with `df -h` | Check another path |
+| 13. Log explainer | Menu 13, paste a made-up error | Is the advice safe? | Hide usernames too |
+| 14. To-do MCP server | `mcp dev todo_server.py` (needs Node.js) | Add, then list a task | Add `complete_task` |
+| 15. Home lab status | `python ops.py` | Compare with `df -h` and `uptime` | Schedule it with cron |
+
+**Android:** labs 12 and 13 use the web page (restart `web.py`). For lab 11, record on the phone and copy the file over. Lab 14 is used through an MCP app on the laptop. Lab 15 sends an ntfy alert when `NTFY_TOPIC` is set (see [apps](../apps/)).
+
+⚠️ Record people only with their consent. Lab 11 downloads a speech model on first use, then sends the transcript to your model service. Hiding secrets in lab 13 is basic and can miss things, so paste made-up or cleaned logs only. Labs 12 and 15 report facts without AI and check only the machine they run on.
