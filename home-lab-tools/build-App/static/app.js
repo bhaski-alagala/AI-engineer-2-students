@@ -63,21 +63,34 @@ function bounds(e){if(e.type==='pen'){const pts=e.points||[];if(!pts.length)retu
 function hitTest(p){for(let i=elements.length-1;i>=0;i--){const b=bounds(elements[i]);if(p.x>=b.x-8&&p.x<=b.x+b.w+8&&p.y>=b.y-8&&p.y<=b.y+b.h+8)return elements[i]}return null}
 function selectTool(tool){currentTool=tool;document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===tool));canvas.style.cursor=tool==='text'?'text':tool==='eraser'?'cell':'crosshair'}
 function openCanvasTextEditor(p){
- const existing=document.getElementById('canvasTextEditor');if(existing)existing.remove();
- const rect=canvas.getBoundingClientRect();
+ const viewport=$('canvasViewport'),rect=canvas.getBoundingClientRect(),vr=viewport.getBoundingClientRect();
  const scaleX=rect.width/canvas.width,scaleY=rect.height/canvas.height;
- const editor=document.createElement('textarea');editor.id='canvasTextEditor';editor.className='canvas-text-editor';editor.placeholder='Type here…';editor.setAttribute('aria-label','Text on whiteboard');
- editor.style.position='fixed';editor.style.left=(rect.left+p.x*scaleX)+'px';
- editor.style.top=(rect.top+p.y*scaleY)+'px';
- editor.style.minWidth=Math.max(180,260*scaleX)+'px';editor.style.width=Math.max(220,320*scaleX)+'px';editor.style.minHeight=Math.max(72,100*scaleY)+'px';
- editor.style.fontSize=Math.max(14,(Number($('sizeInput').value)||4)*8*scaleY)+'px';editor.style.color=$('colorInput').value;
- document.body.appendChild(editor);
- let finished=false;const finish=save=>{if(finished)return;finished=true;const value=editor.value.trim();if(save&&value){snapshot();elements.push({id:uid(),type:'text',x:p.x,y:p.y,text:value.slice(0,5000),color:$('colorInput').value,size:Number($('sizeInput').value),fontSize:Math.max(18,Number($('sizeInput').value)*8)});draw();scheduleSave()}editor.remove()};
+ const editor=document.createElement('textarea');
+ editor.id='canvasTextEditor';editor.className='canvas-text-editor';editor.placeholder='Type here…';editor.setAttribute('aria-label','Text on whiteboard');
+ editor.style.position='absolute';
+ editor.style.left=(rect.left-vr.left+viewport.scrollLeft+p.x*scaleX)+'px';
+ editor.style.top=(rect.top-vr.top+viewport.scrollTop+p.y*scaleY)+'px';
+ editor.style.width=Math.max(220,320*scaleX)+'px';editor.style.height=Math.max(84,110*scaleY)+'px';
+ editor.style.minWidth='180px';editor.style.minHeight='64px';editor.style.maxWidth='min(520px,70vw)';
+ editor.style.zIndex='1000';editor.style.boxSizing='border-box';
+ editor.style.fontSize=Math.max(16,(Number($('sizeInput').value)||4)*8*scaleY)+'px';
+ editor.style.color=$('colorInput').value;editor.style.border='2px solid #6658d3';
+ editor.style.background='#ffffff';editor.style.padding='7px';editor.style.resize='both';
+ editor.style.pointerEvents='auto';viewport.appendChild(editor);
+ let finished=false;
+ const finish=save=>{
+  if(finished)return;finished=true;const value=editor.value.trim();
+  if(save&&value){snapshot();elements.push({id:uid(),type:'text',x:p.x,y:p.y,text:value.slice(0,5000),color:$('colorInput').value,size:Number($('sizeInput').value),fontSize:Math.max(18,Number($('sizeInput').value)*8)});draw();scheduleSave()}
+  editor.remove();
+ };
+ editor.addEventListener('pointerdown',ev=>ev.stopPropagation());
  editor.addEventListener('keydown',ev=>{if(ev.key==='Escape'){ev.preventDefault();finish(false)}else if(ev.key==='Enter'&&(ev.ctrlKey||ev.metaKey)){ev.preventDefault();finish(true)}});
  editor.addEventListener('blur',()=>finish(true));editor.focus();
 }
-function beginDraw(e){if(!activeBoard)return;const p=pointFromEvent(e);ensureCanvasFor(p);canvas.setPointerCapture(e.pointerId);
+
+function beginDraw(e){if(!activeBoard)return;const p=pointFromEvent(e);ensureCanvasFor(p);
 if(currentTool==='text'){openCanvasTextEditor(p);return}
+canvas.setPointerCapture(e.pointerId);
 if(currentTool==='eraser'){const found=hitTest(p);if(found){snapshot();elements=elements.filter(x=>x.id!==found.id);if(selectedId===found.id)selectedId=null;draw();scheduleSave()}return}
 if(currentTool==='pen'){snapshot();drawing=true;activeElement={id:uid(),type:'pen',points:[p],color:$('colorInput').value,size:Number($('sizeInput').value)};elements.push(activeElement);draw();return}
 if(currentTool==='select'){const found=hitTest(p);selectedId=found?.id||null;if(found){snapshot();activeElement=found;startPoint=p;drawing=true;canvas.dataset.moving='1'}draw();return}
