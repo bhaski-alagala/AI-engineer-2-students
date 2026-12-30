@@ -1,6 +1,6 @@
 # Bhaskar's Whiteboard
 
-A standalone, self-hosted student whiteboard. This version does **not** use Excalidraw or an Excalidraw container/image. It includes a board gallery, create/open/delete boards, drawing tools, undo/redo, PNG export, and server-side persistence using SQLite.
+A standalone, self-hosted student whiteboard. This version does **not** use Excalidraw or an Excalidraw container/image. It includes a board gallery, create/open/delete boards, multiple open-board tabs, multiple pages per board, an expandable canvas, diagram shapes, drawing tools, undo/redo, PNG export, and server-side persistence using SQLite.
 
 ## What changed
 
@@ -52,6 +52,16 @@ sudo docker compose ps
 Open `http://VM-IP:3000` from a browser. Run `hostname -I` to find the VM IP.
 
 The build uses Python, Flask and Gunicorn. It does not pull `excalidraw/excalidraw`.
+
+## Whiteboard features
+
+- Open more than one board in tabs and switch between them.
+- Add multiple pages within each board; click a page tab to switch and double-click its name to rename it.
+- The drawing canvas expands as you draw near its right or bottom edge.
+- Diagram tools include triangle, diamond, cloud, server, database, router, computer and hexagon, in addition to pen, line, rectangle, ellipse, arrow and text.
+- Choose stroke and fill colours using the browser colour controls or the quick palette.
+
+**Handwriting recognition:** automatic handwriting-to-text conversion is not included in this release. Reliable recognition needs an OCR engine and language models; this must be added and tested separately rather than silently replacing students' original ink.
 
 ## First test
 
