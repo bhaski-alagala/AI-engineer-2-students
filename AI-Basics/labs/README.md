@@ -1,0 +1,34 @@
+# 🧪 Labs 1–5
+
+```mermaid
+flowchart LR
+  P[📱 Phone or 💻 laptop] --> W[web.py] --> I[Instruction + your text] --> L[🧠 LLM: Large Language Model] --> P
+```
+
+## Setup
+Finish [Chapter 4](../04-build-sdk.md) first. In the same terminal (virtual environment active, three `LLM_` variables set), go to this `labs` folder.
+
+- 💻 **Laptop:** `python cli.py`
+- 📱 **Android:** `python web.py`, then open `http://LAPTOP-OR-VM-IP:8092` on the same Wi-Fi.
+
+There is no login or encryption. Use a trusted network, type no private data, and press Ctrl+C when finished.
+
+## The labs
+| Lab | Type this | Check | Your challenge |
+|---|---|---|---|
+| 1. Hello AI chat | What is Linux? | Is it correct and short? | Ask for an example |
+| 2. Story maker | A robot, a mango tree, sharing | Is it suitable for children? | Change the story length |
+| 3. Quiz generator | Linux file permissions | Are all 5 answers right? | Add difficulty levels |
+| 4. Translator buddy | Line 1: Kannada. Line 2: Class starts at ten. | Ask a speaker to check | Add a formal style |
+| 5. Email drafter | Ask for leave on Friday for a family event | Any invented facts? | Add a friendly tone |
+
+For each lab: predict, run, check, change one instruction in `projects.py`, restart, and compare.
+
+## Troubleshooting
+| Problem | Try |
+|---|---|
+| `No module named tinyai` | Activate the Chapter 4 environment and run `pip install -e .` in `tinyai-sdk` |
+| `KeyError: 'LLM_...'` | Set the three variables in this terminal |
+| HTTP 401 | Check your API (Application Programming Interface) key |
+| HTTP 404 | Check the base URL (usually ends in `/v1`) and model name |
+| Phone cannot connect | Same Wi-Fi, correct IP, firewall allows port 8092 from your network |
