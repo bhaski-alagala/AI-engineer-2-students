@@ -1,0 +1,7 @@
+todo.json
+*.jsonl
+docs/
+photos/
+sorted/
+sources/
+__pycache__/
