@@ -4,3 +4,20 @@
 .editor-view{padding:10px clamp(8px,1.2vw,20px) 12px}.editor-heading{max-width:none;margin:0 8px 8px}.workspace{max-width:none;width:100%;height:calc(100vh - 205px);min-height:420px;gap:8px}.canvas-viewport{align-items:flex-start;justify-content:flex-start;padding:0;position:relative;background:#eef0f5}#whiteboardCanvas{width:1600px;max-width:none;height:1000px;aspect-ratio:auto;display:block;flex:none;cursor:crosshair}.canvas-shell{min-height:0}.toolbox{width:86px;overflow-y:auto;max-height:100%;gap:3px}.tool{min-height:47px}.tool-option input[type=color]{width:36px;height:30px}.palette{display:grid;grid-template-columns:repeat(3,14px);gap:4px;padding:2px}.palette button{width:14px;height:14px;border:1px solid #aab0bd;border-radius:50%;padding:0;cursor:pointer}.open-board-tabs{display:flex;gap:5px;align-items:center;overflow-x:auto;min-height:34px;margin:0 8px 7px}.open-board-tab,.page-tab{border:1px solid var(--line);background:#fff;color:#596278;border-radius:8px;padding:7px 12px;font-size:11px;white-space:nowrap;cursor:pointer}.open-board-tab.active,.page-tab.active{background:var(--soft);border-color:#d5d0ff;color:var(--purple);font-weight:800}.open-board-tab .tab-close{border:0;background:transparent;margin-left:8px;color:inherit;cursor:pointer}.page-tabs{display:flex;align-items:center;gap:5px;min-height:37px;padding:4px 8px;background:#f8f9fc;border:1px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0;overflow-x:auto}.page-tab.add-page{font-size:16px;padding:3px 12px}.canvas-shell{border-radius:0 0 12px 12px}.canvas-toolbar{flex-shrink:0}.toolbox .tool-separator{margin:7px 0}@media(max-width:760px){.workspace{height:calc(100vh - 245px);min-height:350px}.toolbox{width:64px}.editor-view{padding:8px 5px}.editor-heading{margin:0 4px 8px}.open-board-tabs{margin-left:4px}.editor-actions{gap:4px}.editor-actions .btn{font-size:11px;padding:7px 8px}}
 
 /* Precise canvas dimensions are set by JavaScript to preserve the drawing coordinate ratio. */
+
+/* Light/dark theme support. The drawing paper intentionally stays white for legible diagrams and PNG exports. */
+body.dark-mode{--ink:#edf0fa;--muted:#a4acc0;--line:#343b50;--bg:#151925;--soft:#302b50;--shadow:0 12px 36px rgba(0,0,0,.25);background:var(--bg);color:var(--ink)}
+body.dark-mode .topbar,body.dark-mode .toolbox,body.dark-mode .canvas-shell,body.dark-mode .page-tabs,body.dark-mode .open-board-tab,body.dark-mode .page-tab,body.dark-mode .btn-light,body.dark-mode .search-wrap,body.dark-mode .board-card,body.dark-mode .empty-state,body.dark-mode .modal-card{background:#202638;color:var(--ink);border-color:var(--line)}
+body.dark-mode .brand,body.dark-mode .board-title,body.dark-mode .search-wrap input{color:var(--ink)}
+body.dark-mode .canvas-toolbar{background:#202638;border-color:var(--line);color:var(--muted)}
+body.dark-mode .canvas-viewport{background:#111722}
+body.dark-mode .board-preview{background-color:#171d2b;background-image:linear-gradient(#293147 1px,transparent 1px),linear-gradient(90deg,#293147 1px,transparent 1px);color:#7770bd}
+body.dark-mode .hero{background:linear-gradient(115deg,#292744,#202638 58%,#1b2a3a)}
+body.dark-mode .subheading,body.dark-mode .section-heading p,body.dark-mode .board-info p{color:var(--muted)}
+body.dark-mode .mini-btn{background:#293147;color:var(--ink);border-color:var(--line)}
+body.dark-mode .tool{color:#b3bad0}
+body.dark-mode .tool:hover,body.dark-mode .tool.active{background:#302b50;color:#b7adff}
+body.dark-mode .modal-card input,body.dark-mode .modal-card textarea{background:#171d2b;color:var(--ink);border-color:var(--line)}
+body.dark-mode .theme-toggle{background:#293147;color:#f4f5fb;border-color:#454d63}
+.theme-toggle{white-space:nowrap}
+@media(max-width:760px){.theme-toggle{font-size:11px;padding:7px 9px}.top-actions{gap:5px}}
