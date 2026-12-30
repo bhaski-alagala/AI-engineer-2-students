@@ -166,6 +166,224 @@ ping -c 4 google.com
 
 If the gateway ping fails, fix the LXC bridge/IP/gateway configuration before installing Docker. If the public IP works but the hostname fails, check DNS settings.
 
+
+## 3A. Change Ubuntu 24.04 from DHCP to a static IPv4 address (Netplan)
+
+This section applies to an Ubuntu Server VM whose network interface is `enp6s18` and whose current address is `192.168.0.108/24`.
+
+### 3A.1 Understand the current configuration
+
+The current output shows:
+
+```text
+Interface: enp6s18
+Current IPv4: 192.168.0.108/24
+Address type: dynamic (DHCP)
+MAC address: bc:24:11:bf:89:df
+```
+
+The current Netplan file is:
+
+```bash
+sudo cat /etc/netplan/50-cloud-init.yaml
+```
+
+Current contents:
+
+```yaml
+network:
+  version: 2
+  ethernets:
+    enp6s18:
+      dhcp4: true
+```
+
+The `dhcp4: true` setting asks the DHCP server (normally your router) to lease an IPv4 address automatically.
+
+### 3A.2 Confirm the gateway and DNS before changing anything
+
+Do not assume the gateway. Run:
+
+```bash
+ip route
+resolvectl status
+ip -4 route show default
+```
+
+Record the address after `default via` as the gateway. In the example below, `192.168.0.1` is used because that is the gateway documented for the instructor's earlier HomeLab Portal LXC. **Use the actual gateway reported by this VM if it is different.**
+
+Also confirm that the address you plan to use is not assigned to another device and is excluded from the router's DHCP pool or reserved for this VM. The current DHCP lease `192.168.0.108` is not automatically safe to hard-code just because it is assigned now. A DHCP reservation for this VM's MAC address (`bc:24:11:bf:89:df`) is often the simplest way to avoid conflicts. If you choose a manually configured address, coordinate it with the router's DHCP pool.
+
+### 3A.3 Choose the static address
+
+Example values, subject to the checks above:
+
+| Setting | Example |
+|---|---|
+| Interface | `enp6s18` |
+| Static IPv4 | `192.168.0.108/24` |
+| Gateway | `192.168.0.1` (verify with `ip route`) |
+| DNS | Gateway address and `1.1.1.1` |
+| IPv4 DHCP | Disabled |
+
+The address is inside `192.168.0.0/24`. Do not use `192.168.0.0` (network address) or `192.168.0.255` (broadcast address).
+
+### 3A.4 Back up the current Netplan configuration
+
+Keep the Proxmox console open while changing network settings. If you are connected only through SSH, a mistake can disconnect you.
+
+```bash
+sudo cp -a /etc/netplan/50-cloud-init.yaml /etc/netplan/50-cloud-init.yaml.bak
+sudo ls -l /etc/netplan/
+```
+
+### 3A.5 Edit the existing file
+
+Edit the current cloud-init Netplan file rather than creating a second file that configures the same interface:
+
+```bash
+sudo nano /etc/netplan/50-cloud-init.yaml
+```
+
+Replace its contents with the following example. Change the gateway if your `ip route` output reports a different one.
+
+```yaml
+network:
+  version: 2
+  ethernets:
+    enp6s18:
+      dhcp4: false
+      addresses:
+        - 192.168.0.108/24
+      routes:
+        - to: default
+          via: 192.168.0.1
+      nameservers:
+        addresses:
+          - 192.168.0.1
+          - 1.1.1.1
+```
+
+Save in Nano with **Ctrl+O**, Enter, then **Ctrl+X**. YAML indentation matters: use spaces, not tabs.
+
+If your real gateway is not `192.168.0.1`, replace it in both the `routes` and DNS sections with the correct router/DNS address. You may use other DNS resolvers approved for your network.
+
+### 3A.6 Validate and test the change safely
+
+First check the YAML and generated configuration:
+
+```bash
+sudo netplan generate
+sudo netplan get
+```
+
+Then use Netplan's temporary test mode:
+
+```bash
+sudo netplan try
+```
+
+Netplan applies the candidate configuration temporarily and waits for confirmation. Verify that the connection still works before accepting the change. If connectivity is lost or the settings are wrong, do not confirm; let the timeout roll back. Keep the Proxmox console available as a recovery path.
+
+If the test is successful, confirm it as prompted. If `netplan try` is unavailable or behaves unexpectedly, use the Proxmox console and carefully apply the configuration with:
+
+```bash
+sudo netplan apply
+```
+
+### 3A.7 Verify the static address and connectivity
+
+```bash
+ip -4 address show enp6s18
+ip route
+resolvectl status
+ping -c 4 192.168.0.1
+ping -c 4 1.1.1.1
+ping -c 4 ubuntu.com
+```
+
+Expected:
+- `enp6s18` shows `192.168.0.108/24` without the `dynamic` label.
+- The default route points through the verified router gateway.
+- DNS resolution works.
+- The VM is reachable from another trusted LAN computer.
+
+From another machine on the LAN, test:
+
+```bash
+ping 192.168.0.108
+```
+
+A failed ping alone does not prove the address is unreachable; ICMP may be blocked. Also test SSH or the required application port.
+
+### 3A.8 Check cloud-init before turning this VM into a template
+
+The file name `50-cloud-init.yaml` indicates that cloud-init may manage the network configuration. On a cloud-init image, it can regenerate Netplan files during boot or cloning. Check:
+
+```bash
+cloud-init status --long
+sudo grep -R "network:" -n /etc/cloud/cloud.cfg /etc/cloud/cloud.cfg.d/ 2>/dev/null
+sudo ls -l /etc/netplan/
+```
+
+If this VM is intended to be a **golden image/template**, decide how cloned VMs will receive their own addresses. Do not bake the same static address into a template that will be cloned multiple times; that creates duplicate-IP conflicts.
+
+Recommended Proxmox template practice:
+- Keep the template network on DHCP, or configure cloud-init networking to generate a unique address for each clone.
+- Assign each clone a unique static IP using Proxmox Cloud-Init settings or a router DHCP reservation.
+- Use a fixed address in the template only for a standalone VM that will not be cloned.
+- After changing cloud-init network settings, test a full reboot and a test clone before using the template for students.
+
+To disable cloud-init's network configuration, only do so when you have deliberately chosen to manage networking yourself. Create a file such as `/etc/cloud/cloud.cfg.d/99-disable-network-config.cfg` with:
+
+```yaml
+network:
+  config: disabled
+```
+
+This prevents cloud-init from managing network configuration. It does not itself create a working static IP; Netplan must still contain the correct interface, address, route, and DNS configuration. Test this on a disposable clone first.
+
+### 3A.9 Roll back if networking fails
+
+From the Proxmox console, restore the backup:
+
+```bash
+sudo cp -a /etc/netplan/50-cloud-init.yaml.bak /etc/netplan/50-cloud-init.yaml
+sudo netplan generate
+sudo netplan apply
+```
+
+Then inspect:
+
+```bash
+ip -br address
+ip route
+```
+
+If the backup file was not created, edit the YAML and restore the original DHCP configuration:
+
+```yaml
+network:
+  version: 2
+  ethernets:
+    enp6s18:
+      dhcp4: true
+```
+
+Apply using `sudo netplan apply`.
+
+### 3A.10 Student practice checklist
+
+- [ ] Identify the interface using `ip -br address`.
+- [ ] Identify the gateway using `ip route`.
+- [ ] Read the existing Netplan YAML.
+- [ ] Back up the original file.
+- [ ] Configure the verified static IPv4 address and DNS.
+- [ ] Validate with `netplan generate`.
+- [ ] Test with `netplan try` from a session with console access.
+- [ ] Verify address, route, DNS, SSH, and LAN reachability.
+- [ ] Explain why the same static IP must not be reused by multiple cloned VMs.
+
 ## 4. Update Ubuntu and install preparation tools
 
 ```bash
