@@ -51,7 +51,7 @@ else if(e.type==='rect'){if(e.fill&&e.fill!=='#ffffff')ctx.fillRect(e.x,e.y,e.w,
 else if(e.type==='ellipse'){ctx.beginPath();ctx.ellipse(e.x+e.w/2,e.y+e.h/2,Math.abs(e.w/2),Math.abs(e.h/2),0,0,Math.PI*2);if(e.fill&&e.fill!=='#ffffff')ctx.fill();ctx.stroke()}
 else if(e.type==='shape'){drawShape(e)}
 else if(e.type==='arrow'){drawArrow(e.x1,e.y1,e.x2,e.y2,e.size||4)}
-else if(e.type==='text'){ctx.font=(e.fontSize||34)+'px system-ui, sans-serif';ctx.textBaseline='top';String(e.text||'').split('\n').forEach((line,i)=>ctx.fillText(line,e.x,e.y+i*(e.fontSize||34)*1.25))}
+else if(e.type==='text'){ctx.fillStyle=e.color||'#252b3b';ctx.font=(e.fontSize||34)+'px system-ui, sans-serif';ctx.textBaseline='top';String(e.text||'').split('\\n').forEach((line,i)=>ctx.fillText(line,e.x,e.y+i*(e.fontSize||34)*1.25))}
 ctx.restore()}
 function drawArrow(x1,y1,x2,y2,size){const dx=x2-x1,dy=y2-y1,length=Math.hypot(dx,dy);if(length<1){ctx.beginPath();ctx.arc(x1,y1,Math.max(2,size/2),0,Math.PI*2);ctx.fillStyle=ctx.strokeStyle;ctx.fill();return}const angle=Math.atan2(dy,dx),head=Math.min(Math.max(10,size*4),Math.max(10,length*.45)),half=head*.48,baseX=x2-head*Math.cos(angle),baseY=y2-head*Math.sin(angle),leftX=baseX+half*Math.sin(angle),leftY=baseY-half*Math.cos(angle),rightX=baseX-half*Math.sin(angle),rightY=baseY+half*Math.cos(angle);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(leftX,leftY);ctx.lineTo(rightX,rightY);ctx.closePath();ctx.fillStyle=ctx.strokeStyle;ctx.fill();ctx.strokeStyle=ctx.strokeStyle;ctx.stroke()}
 
@@ -62,8 +62,22 @@ function normalizedBox(e){let{x,y,w,h}=e;if(w<0){x+=w;w=-w}if(h<0){y+=h;h=-h}ret
 function bounds(e){if(e.type==='pen'){const pts=e.points||[];if(!pts.length)return{x:0,y:0,w:0,h:0};const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);return{x:Math.min(...xs),y:Math.min(...ys),w:Math.max(...xs)-Math.min(...xs),h:Math.max(...ys)-Math.min(...ys)}}if(e.type==='line'||e.type==='arrow')return{x:Math.min(e.x1,e.x2),y:Math.min(e.y1,e.y2),w:Math.abs(e.x2-e.x1),h:Math.abs(e.y2-e.y1)};if(e.type==='text'){ctx.save();ctx.font=(e.fontSize||34)+'px system-ui';const w=Math.max(20,...String(e.text||'').split('\n').map(t=>ctx.measureText(t).width));ctx.restore();return{x:e.x,y:e.y,w,h:(e.fontSize||34)*1.3*String(e.text||'').split('\n').length}}return normalizedBox(e)}
 function hitTest(p){for(let i=elements.length-1;i>=0;i--){const b=bounds(elements[i]);if(p.x>=b.x-8&&p.x<=b.x+b.w+8&&p.y>=b.y-8&&p.y<=b.y+b.h+8)return elements[i]}return null}
 function selectTool(tool){currentTool=tool;document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===tool));canvas.style.cursor=tool==='text'?'text':tool==='eraser'?'cell':'crosshair'}
+function openCanvasTextEditor(p){
+ const existing=document.getElementById('canvasTextEditor');if(existing)existing.remove();
+ const viewport=$('canvasViewport'),rect=canvas.getBoundingClientRect(),vr=viewport.getBoundingClientRect();
+ const scaleX=rect.width/canvas.width,scaleY=rect.height/canvas.height;
+ const editor=document.createElement('textarea');editor.id='canvasTextEditor';editor.className='canvas-text-editor';editor.placeholder='Type here…';editor.setAttribute('aria-label','Text on whiteboard');
+ editor.style.left=(rect.left-vr.left+viewport.scrollLeft+p.x*scaleX)+'px';
+ editor.style.top=(rect.top-vr.top+viewport.scrollTop+p.y*scaleY)+'px';
+ editor.style.minWidth=Math.max(180,260*scaleX)+'px';editor.style.width=Math.max(220,320*scaleX)+'px';editor.style.minHeight=Math.max(72,100*scaleY)+'px';
+ editor.style.fontSize=Math.max(14,(Number($('sizeInput').value)||4)*8*scaleY)+'px';editor.style.color=$('colorInput').value;
+ viewport.appendChild(editor);
+ let finished=false;const finish=save=>{if(finished)return;finished=true;const value=editor.value.trim();if(save&&value){snapshot();elements.push({id:uid(),type:'text',x:p.x,y:p.y,text:value.slice(0,5000),color:$('colorInput').value,size:Number($('sizeInput').value),fontSize:Math.max(18,Number($('sizeInput').value)*8)});draw();scheduleSave()}editor.remove()};
+ editor.addEventListener('keydown',ev=>{if(ev.key==='Escape'){ev.preventDefault();finish(false)}else if(ev.key==='Enter'&&(ev.ctrlKey||ev.metaKey)){ev.preventDefault();finish(true)}});
+ editor.addEventListener('blur',()=>finish(true));editor.focus();
+}
 function beginDraw(e){if(!activeBoard)return;const p=pointFromEvent(e);ensureCanvasFor(p);canvas.setPointerCapture(e.pointerId);
-if(currentTool==='text'){const text=prompt('Enter text for the canvas:');if(text){snapshot();elements.push({id:uid(),type:'text',x:p.x,y:p.y,text:text.slice(0,1000),color:$('colorInput').value,size:Number($('sizeInput').value),fontSize:Math.max(18,Number($('sizeInput').value)*8)});draw();scheduleSave()}return}
+if(currentTool==='text'){openCanvasTextEditor(p);return}
 if(currentTool==='eraser'){const found=hitTest(p);if(found){snapshot();elements=elements.filter(x=>x.id!==found.id);if(selectedId===found.id)selectedId=null;draw();scheduleSave()}return}
 if(currentTool==='pen'){snapshot();drawing=true;activeElement={id:uid(),type:'pen',points:[p],color:$('colorInput').value,size:Number($('sizeInput').value)};elements.push(activeElement);draw();return}
 if(currentTool==='select'){const found=hitTest(p);selectedId=found?.id||null;if(found){snapshot();activeElement=found;startPoint=p;drawing=true;canvas.dataset.moving='1'}draw();return}
