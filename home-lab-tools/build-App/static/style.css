@@ -42,3 +42,34 @@ body.dark-mode .canvas-text-editor{background:#fff;color:#252b3b;border-color:#6
 .text-style-toggles{display:flex;flex-direction:column;gap:6px}.text-style-toggles label{font-size:9px;display:flex;align-items:center;gap:4px;color:var(--ink)}
 .text-settings p{font-size:9px;line-height:1.35;color:var(--muted);margin:0}
 body.dark-mode .text-settings{background:#171d2b;border-color:var(--line)}body.dark-mode .text-settings select{background:#202638;color:var(--ink);border-color:var(--line)}
+
+/* Resizable left drawing toolbar */
+.workspace{--toolbox-width:86px}
+.toolbox{position:relative;width:var(--toolbox-width);min-width:var(--toolbox-width);transition:width .18s ease,min-width .18s ease;padding:38px 8px 12px;overflow-x:hidden;overflow-y:auto;align-items:stretch;scrollbar-width:thin}
+.toolbox.expanded{--toolbox-width:224px}
+.toolbox .tool{width:100%;min-width:0;min-height:48px;flex-direction:row;justify-content:flex-start;gap:12px;padding:0 12px}
+.toolbox .tool span{width:24px;flex:0 0 24px;text-align:center}
+.toolbox .tool small{font-size:11px;white-space:nowrap}
+.toolbox .tool-separator{width:100%}
+.toolbox .tool-option{width:100%;align-items:flex-start;padding:4px 9px;font-size:10px}
+.toolbox .tool-option input[type=range]{width:100%}
+.toolbox .tool-option input[type=color]{width:42px}
+.toolbox .palette{grid-template-columns:repeat(5,16px);gap:6px}
+.toolbox .palette button{width:16px;height:16px}
+.toolbox .text-settings{width:100%;padding:10px;margin:5px 0;gap:10px}
+.toolbox .text-settings>label{font-size:11px}
+.toolbox .text-settings select{font-size:11px;padding:7px}
+.toolbox .text-style-toggles{flex-direction:row;flex-wrap:wrap;gap:12px}
+.toolbox .text-style-toggles label{font-size:11px}
+.toolbox .text-settings p{font-size:10px}
+.toolbox-resize-handle{position:absolute;z-index:3;right:3px;top:8px;width:25px;height:25px;border:1px solid var(--line);border-radius:7px;background:var(--soft);color:var(--purple);font-size:20px;line-height:18px;cursor:ew-resize;display:grid;place-items:center;padding:0}
+.toolbox-resize-handle:hover{background:var(--purple);color:#fff}
+.toolbox.expanded .toolbox-resize-handle span{transform:rotate(180deg)}
+.toolbox-resize-handle span{display:block;transition:transform .18s ease}
+.toolbox:not(.expanded) .tool{justify-content:center;padding:0;gap:2px;flex-direction:column}
+.toolbox:not(.expanded) .tool small{font-size:9px}
+.toolbox:not(.expanded) .tool-option{align-items:center;padding-left:0;padding-right:0}
+.toolbox:not(.expanded) .text-settings{padding:8px 5px}
+.toolbox:not(.expanded) .text-settings>label{font-size:9px}
+.toolbox:not(.expanded) .text-style-toggles{flex-direction:column;gap:6px}
+@media(max-width:760px){.toolbox.expanded{--toolbox-width:min(210px,48vw)}.toolbox{padding-left:5px;padding-right:5px}}
