@@ -12,6 +12,34 @@ The earlier project was only a branded copy of the Excalidraw static frontend. I
 - Docker Engine and Docker Compose plugin
 - LAN connectivity from student devices
 
+## How to test on your Ubuntu VM
+
+First, check out the new branch:
+
+```bash
+cd ~/AI-engineer-2-students
+
+git fetch origin
+git checkout whiteboard-v2
+git pull origin whiteboard-v2
+
+cd home-lab-tools/build-App
+```
+
+Build and run:
+
+```bash
+sudo docker compose up -d --build
+
+sudo docker compose ps
+```
+
+Open the whiteboard in your browser:
+
+`http://192.168.0.20:3000`
+
+After confirming that the whiteboard is working, share your next improvement requests. We will use your feedback to plan and implement the next features.
+
 ## Install with Docker Compose
 
 ```bash
@@ -108,3 +136,26 @@ This is a foundational classroom whiteboard, not yet a real-time collaborative a
 ---
 
 **Prepared by Bhaskar · Bhaskar's Home Lab · 2026**
+
+
+## Diagram Studio update
+
+Test this development version on the Ubuntu VM:
+
+```bash
+cd ~/AI-engineer-2-students
+git fetch origin
+git checkout whiteboard-v3-diagram-studio
+git pull origin whiteboard-v3-diagram-studio
+cd home-lab-tools/build-App
+sudo docker compose up -d --build
+sudo docker compose ps
+```
+
+Open `http://192.168.0.20:3000` (replace the address if your VM has a different IP).
+
+This branch adds a larger browser workspace, a scrollable drawing palette, flowchart and IT/network shapes (cloud, decision, triangle, document, database, server, computer, router and firewall), colour swatches and the native colour picker, multiple pages per board, and a canvas that grows when drawing approaches its right or bottom edge. Existing boards using the older single-page data format remain readable.
+
+### Handwriting recognition status
+
+Freehand pen strokes are currently stored as vector strokes. Automatic conversion of handwriting into editable text requires a handwriting-recognition engine (not just a basic drawing canvas or printed-text OCR). This feature is not yet implemented. It needs a suitable recognition model and testing for the languages and handwriting styles used by students; do not treat it as available in this version.
