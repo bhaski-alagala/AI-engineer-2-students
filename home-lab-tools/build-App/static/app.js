@@ -64,14 +64,14 @@ function hitTest(p){for(let i=elements.length-1;i>=0;i--){const b=bounds(element
 function selectTool(tool){currentTool=tool;document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===tool));canvas.style.cursor=tool==='text'?'text':tool==='eraser'?'cell':'crosshair'}
 function openCanvasTextEditor(p){
  const existing=document.getElementById('canvasTextEditor');if(existing)existing.remove();
- const viewport=$('canvasViewport'),rect=canvas.getBoundingClientRect(),vr=viewport.getBoundingClientRect();
+ const rect=canvas.getBoundingClientRect();
  const scaleX=rect.width/canvas.width,scaleY=rect.height/canvas.height;
  const editor=document.createElement('textarea');editor.id='canvasTextEditor';editor.className='canvas-text-editor';editor.placeholder='Type here…';editor.setAttribute('aria-label','Text on whiteboard');
- editor.style.left=(rect.left-vr.left+viewport.scrollLeft+p.x*scaleX)+'px';
- editor.style.top=(rect.top-vr.top+viewport.scrollTop+p.y*scaleY)+'px';
+ editor.style.position='fixed';editor.style.left=(rect.left+p.x*scaleX)+'px';
+ editor.style.top=(rect.top+p.y*scaleY)+'px';
  editor.style.minWidth=Math.max(180,260*scaleX)+'px';editor.style.width=Math.max(220,320*scaleX)+'px';editor.style.minHeight=Math.max(72,100*scaleY)+'px';
  editor.style.fontSize=Math.max(14,(Number($('sizeInput').value)||4)*8*scaleY)+'px';editor.style.color=$('colorInput').value;
- viewport.appendChild(editor);
+ document.body.appendChild(editor);
  let finished=false;const finish=save=>{if(finished)return;finished=true;const value=editor.value.trim();if(save&&value){snapshot();elements.push({id:uid(),type:'text',x:p.x,y:p.y,text:value.slice(0,5000),color:$('colorInput').value,size:Number($('sizeInput').value),fontSize:Math.max(18,Number($('sizeInput').value)*8)});draw();scheduleSave()}editor.remove()};
  editor.addEventListener('keydown',ev=>{if(ev.key==='Escape'){ev.preventDefault();finish(false)}else if(ev.key==='Enter'&&(ev.ctrlKey||ev.metaKey)){ev.preventDefault();finish(true)}});
  editor.addEventListener('blur',()=>finish(true));editor.focus();
