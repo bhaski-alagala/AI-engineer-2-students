@@ -45,6 +45,97 @@ sudo apt upgrade -y
 
 If a kernel update is installed, schedule a reboot before continuing when required.
 
+## 2A. Set the Ubuntu CT hostname (optional but recommended)
+
+These hostname and network examples are for the **Ubuntu Proxmox LXC/CT used for the HomeLab Portal**, not for an Ubuntu VM. In the HomeLab Portal example, the CT is named `docker-lab` and uses `eth0`. Adjust the name to your own CT.
+
+Set the hostname:
+
+```bash
+sudo hostnamectl set-hostname docker-lab
+hostname
+hostnamectl status
+cat /etc/hostname
+```
+
+If you want a fully qualified local hostname, choose a name your LAN DNS will actually publish, for example `docker-lab.local`. A hostname ending in `.local.com` is just a hostname until you also configure DNS for that name.
+
+Check `/etc/hosts`:
+
+```bash
+sudo nano /etc/hosts
+```
+
+Keep the existing `127.0.0.1 localhost` entry. Ensure there is a matching local hostname line, for example:
+
+```text
+127.0.1.1 docker-lab
+```
+
+Do not overwrite the localhost entry. Verify:
+
+```bash
+getent hosts docker-lab
+hostnamectl status
+```
+
+On Proxmox, the CT hostname can also be set in the CT configuration. Keep the Proxmox CT name and the hostname inside Ubuntu consistent. If this CT is used as a template, assign each clone a unique hostname after cloning.
+
+## 2B. Configure a static IP for the Ubuntu CT
+
+**Important distinction:** The HomeLab Portal deployment described in `Full-ubuntu-build.md` is an Ubuntu **LXC/CT**. Its network interface is normally `eth0` and the IP/gateway are configured in Proxmox under **CT → Network** (or in the CT configuration on the Proxmox host). The `enp6s18` Netplan example in `Full-ubuntu-build.md` belongs to a separate Ubuntu **VM**. Do not paste that VM configuration into the CT.
+
+### Recommended method — configure the CT network in Proxmox
+
+For the documented classroom CT example:
+
+| Setting | Example |
+|---|---|
+| CT ID | `139` |
+| Hostname | `docker-lab` |
+| Bridge | `vmbr0` |
+| CT interface | `eth0` |
+| IPv4 CIDR | `192.168.0.6/24` |
+| Gateway | `192.168.0.1` |
+
+Before assigning an address, confirm it is unused and reserved/excluded from the router's DHCP pool.
+
+1. Open the Proxmox web UI and select the Ubuntu CT.
+2. Open **Network** and select `eth0`.
+3. Click **Edit**.
+4. Set IPv4 to **Static**.
+5. Enter the unused address with prefix, for example `192.168.0.6/24`.
+6. Set gateway to the actual router address, for example `192.168.0.1`.
+7. Save the change.
+8. Restart the CT during a maintenance window if Proxmox requires it.
+
+You can also inspect the CT configuration on the Proxmox host:
+
+```bash
+pct config 139
+```
+
+Example network line:
+
+```text
+net0: name=eth0,bridge=vmbr0,firewall=1,gw=192.168.0.1,ip=192.168.0.6/24,type=veth
+```
+
+Inside the CT, verify:
+
+```bash
+ip -br address
+ip route
+ping -c 4 192.168.0.1
+```
+
+Use your own CT ID, IP address, and gateway; these are instructor-example values.
+
+### If using Netplan inside a VM instead
+
+Only use this alternative for a full Ubuntu VM whose interface name is actually `enp6s18`. Check `ip -br address` and `ip route`, back up the YAML, then configure the VM using the instructions in [Full-ubuntu-build.md](./Full-ubuntu-build.md). Do not use the VM's `enp6s18` interface name or address inside the LXC CT.
+
+---
 ## 3. Remove conflicting packages
 
 Ubuntu or an earlier lab may have installed a different Docker package. Check for common conflicting packages:
@@ -212,19 +303,76 @@ sudo docker ps -a
 
 The `hello-world` container normally exits after printing its message. This is expected.
 
-## 10. Run Docker commands as a student
+## 10. Run Docker commands without typing sudo (optional — trusted account only)
 
-For this course, the recommended approach is to use `sudo`:
+For the HomeLab Portal's dedicated Ubuntu LXC/CT, you may add the existing Linux login user to the `docker` group. This allows that user to run Docker commands without prefixing them with `sudo`.
+
+**Important security warning:** Membership in the `docker` group grants control of the Docker daemon and is effectively root-level access to the CT. Only do this for a trusted administrator/instructor account on a dedicated lab CT. Do not add ordinary student accounts or users on shared/production systems. If strict privilege separation is required, keep using `sudo docker ...`.
+
+### Step 1 — identify the current login user
+
+Run this from the user's normal shell (not from a root shell):
 
 ```bash
-sudo docker ps
-sudo docker images
-sudo docker compose version
+whoami
+id
 ```
 
-**Security warning:** Membership in the `docker` group grants access to the Docker daemon and can provide root-equivalent control of the host. Do not add students to this group on a shared or sensitive server without understanding the security consequences.
+### Step 2 — add the existing user to the docker group
 
-Do not expose the Docker daemon on a TCP port for this lab.
+Use `usermod` to modify the existing account. Replace the variable with your actual login username if you are not running this as that user:
+
+```bash
+DOCKER_USER="$(whoami)"
+sudo usermod -aG docker "$DOCKER_USER"
+```
+
+The `-aG` options mean append the user to the supplementary group list. Do not omit `-a`; otherwise other supplementary group memberships can be removed.
+
+**Do not use `sudo useradd -G docker $user` for an existing account.** `useradd` creates a new user; `usermod` updates an existing one.
+
+If you are logged in as root and need to add a known user, use the literal account name, for example:
+
+```bash
+sudo usermod -aG docker bhaski
+```
+
+### Step 3 — refresh the login session
+
+The group change does not update already-open shells. Log out completely and log back in (recommended). Alternatively, start a new shell with:
+
+```bash
+newgrp docker
+```
+
+### Step 4 — verify without sudo
+
+```bash
+id
+groups
+docker version
+docker ps
+docker images
+docker compose version
+docker run --rm hello-world
+```
+
+The `docker` group should appear in `id` or `groups`, and Docker commands should work without `sudo`.
+
+If permission is still denied, log out and log back in again, then check:
+
+```bash
+getent group docker
+ls -l /var/run/docker.sock
+sudo systemctl is-active docker
+```
+
+Do not make the Docker socket world-writable and do not expose the Docker daemon on a TCP port to bypass permissions.
+
+### VM versus CT note
+
+This optional group membership step changes the Linux user's access on the machine where Docker is installed. It can apply to a dedicated Ubuntu VM or CT, but the hostname/network section above describes the HomeLab Portal CT specifically. This user-group change does not configure networking or change Proxmox VM/CT resources.
+
 
 ## 11. Check Docker after a reboot
 
