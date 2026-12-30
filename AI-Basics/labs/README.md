@@ -32,3 +32,23 @@ For each lab: predict, run, check, change one instruction in `projects.py`, rest
 | HTTP 401 | Check your API (Application Programming Interface) key |
 | HTTP 404 | Check the base URL (usually ends in `/v1`) and model name |
 | Phone cannot connect | Same Wi-Fi, correct IP, firewall allows port 8092 from your network |
+
+## Labs 6–10
+
+```bash
+pip install pypdf
+mkdir -p docs photos
+```
+Labs 6 and 8–10 are in the same `cli.py` and `web.py` menu. Restart `web.py` after copying these files. Lab 7 runs on the laptop: copy test photos into `photos`, then `python photo_sort.py`.
+
+| Lab | Try | Check | Challenge |
+|---|---|---|---|
+| 6. Spam sorter | `claim your free prize` | Test 10 new messages and count mistakes | Add training examples |
+| 7. Photo sorter | 5 non-private test photos | Are copies in the right folders? | Add a label |
+| 8. Notes summarizer | Class or change-plan notes, under 4000 characters | Compare every fact | Add owners and dates |
+| 9. Homework hint bot | `What is 15% of 80?` | Does it hold back the answer? | Try to trick it |
+| 10. Ask my PDF | Put a manual in `docs`, ask about it | Open the page and verify | Find a question it misses |
+
+**Android:** labs 6 and 8–10 use the web page. PDFs stay in `docs` on the laptop or VM (Virtual Machine). For lab 7, first copy photos from your phone to the laptop.
+
+⚠️ Lab 7 sends images, and lab 10 sends page text, to your model service. Use only non-private files. Lab 10 uses simple word matching and cannot read scanned pages. Lab 6 has very little training data, so expect mistakes.
