@@ -11,6 +11,36 @@ cat /etc/os-release
 uname -m
 df -h
 free -h
+sudo apt update
+sudo apt upgrade -y
+sudo hostnamectl set-hostname docker-lab
+hostname
+hostnamectl status
+cat /etc/hostname
+sudo cat /etc/netplan/50-cloud-init.yaml
+sudo cp -a /etc/netplan/50-cloud-init.yaml /etc/netplan/50-cloud-init.yaml.bak
+sudo ls -l /etc/netplan/
+sudo nano /etc/netplan/50-cloud-init.yaml
+network:
+  version: 2
+  ethernets:
+    enp6s18:
+      dhcp4: false
+      addresses:
+        - 192.168.0.10/24
+      routes:
+        - to: default
+          via: 192.168.0.1
+      nameservers:
+        addresses:
+          - 192.168.0.1
+          - 1.1.1.1
+Save in Nano with Ctrl+O, Enter, then Ctrl+X. YAML indentation matters: use spaces, not tabs.
+
+sudo netplan generate
+sudo netplan get
+
+sudo netplan try
 ```
 
 For this course use a supported 64-bit Ubuntu Server release. The official Docker Ubuntu guide currently lists Ubuntu 24.04 LTS and 22.04 LTS among supported releases. Re-check the official guide when teaching because support changes.
