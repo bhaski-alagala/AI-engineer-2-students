@@ -41,6 +41,8 @@ sudo netplan generate
 sudo netplan get
 
 sudo netplan try
+OR
+Apply using sudo netplan apply
 ```
 
 For this course use a supported 64-bit Ubuntu Server release. The official Docker Ubuntu guide currently lists Ubuntu 24.04 LTS and 22.04 LTS among supported releases. Re-check the official guide when teaching because support changes.
